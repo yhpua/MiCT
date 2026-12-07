@@ -147,14 +147,13 @@
 #' \donttest{
 #' set.seed(123)
 #' sim <- simdat(N = 500, add_change = TRUE)
-#' dat <- sim$datw
-#'
-#' mydat <- dat[, c(
-#'   sim$item_names$t1_items,
-#'   sim$item_names$t2_items,
+#' mydat <- sim$datw[, c(
+#'   "item1.t1", "item2.t1", "item3.t1", "item4.t1", "item5.t1",
+#'   "item6.t1", "item7.t1", "item8.t1", "item9.t1", "item10.t1",
+#'   "item1.t2", "item2.t2", "item3.t2", "item4.t2", "item5.t2",
+#'   "item6.t2", "item7.t2", "item8.t2", "item9.t2", "item10.t2",
 #'   "trat"
 #' )]
-#'
 #'
 #' out_both <- mic_lcfa(
 #'   mydat = mydat,
@@ -177,8 +176,7 @@
 #' out_ld <- mic_lcfa(
 #'   mydat = mydat, trt = "trat", pair_by = "suffix",
 #'   t1_suffix = "\\.t1", t2_suffix = "\\.t2",
-#'   add_model = paste0(sim$item_names$t1_items[1], " ~~ ",
-#'                      sim$item_names$t1_items[2]),
+#'   add_model = "item1.t1 ~~ item2.t1",
 #'   score_method = "cfa", B = 0, print_model = FALSE, verbose = FALSE
 #' )
 #' out_ld
