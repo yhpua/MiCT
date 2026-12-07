@@ -1,11 +1,11 @@
 #' Generate lavaan syntax for longitudinal CFA MIC estimation
 #'
 #' Construct longitudinal ordinal CFA syntax for paired PROM items and a
-#' binary transition anchor. Partial threshold invariance retains original
-#' response categories and equates only shared observed cumulative boundaries.
+#' binary transition anchor. When `auto_equalize = FALSE`, original response categories are retained
+#' and only shared observed cumulative boundaries are constrained equal.
 #' Identical paired categories are displayed using compact combined-item syntax.
-#' Full threshold invariance requires matching categories at both occasions;
-#' category equalization, when desired, is performed by `mic_lcfa()`.
+#' When `auto_equalize = TRUE`, matching paired categories are expected;
+#' category equalization is performed upstream by `mic_lcfa()`.
 #'
 #' @param data Data frame containing paired numeric ordinal items and anchor.
 #' @param trt Name of the binary transition rating variable.
@@ -19,15 +19,15 @@
 #' @param trt_threshold_label Label for transition anchor threshold.
 #' @param psb_label,mic_label Names of derived parameters.
 #' @param correlated_errors Include same-item residual correlations over time.
-#' @param threshold_invariance `"partial"` (default) or `"full"`. Logical
-#'   `TRUE`/`FALSE` is also accepted for direct legacy calls to `lcfa_model()`;
-#'   `FALSE` frees all item thresholds and `TRUE` imposes full invariance.
+#' @param auto_equalize Logical. `TRUE` (default) expects equalized item categories
+#'   and constrains all paired thresholds. `FALSE` retains original categories,
+#'   constrains shared cumulative boundaries, and leaves unmatched thresholds free.
 #' @param include_residual_variances_t2 Free follow-up item residual variances.
 #' @param include_factor_structure Include latent variances and means.
 #' @param include_comments Include descriptive lavaan section comments.
 #' @param print_model Print generated syntax.
 #' @return An `lcfa_model` object with `$model`, paired item names, category
-#'   summaries, and `$unconstrained_thresholds` for partial invariance.
+#'   summaries, and `$unconstrained_thresholds` when categories are not equalized.
 #' @examples
 #' set.seed(123)
 #' sim <- simdat(N = 500)
@@ -54,24 +54,21 @@ lcfa_model <- function(
     psb_label = "psb",                   # Present-state bias label
     mic_label = "b_param",               # Latent MIC label
     correlated_errors = TRUE,            # Correlate repeated item errors
-    threshold_invariance = c("partial", "full"), # Item threshold constraints
+    auto_equalize = TRUE,                   # Whether paired categories are equalized
     include_residual_variances_t2 = TRUE, # Free follow-up residual variances
     include_factor_structure = TRUE,     # Include factor variances and means
     include_comments = TRUE,             # Label lavaan sections
     print_model = TRUE                   # Display generated syntax
 ) {
   # PURPOSE: Generate an identified longitudinal ordinal CFA model for MIC.
-  # BEHAVIOR: Partial invariance preserves observed categories; full requires
-  # matching categories. Logical FALSE retains the legacy unconstrained mode.
-  # OUTPUT: Model syntax and, for partial invariance, unconstrained thresholds.
+  # BEHAVIOR: Unequal categories retain shared boundary constraints when
+  #           auto_equalize is FALSE; TRUE expects already equalized categories.
+  # OUTPUT: Model syntax and a table of unmatched thresholds.
   # BEHAVIOR: Identical item pairs use compact combined-item syntax.
 
   pair_by <- match.arg(pair_by)
-  if (is.logical(threshold_invariance) && length(threshold_invariance) == 1L &&
-      !is.na(threshold_invariance)) {
-    threshold_invariance <- if (threshold_invariance) "full" else "none"
-  } else {
-    threshold_invariance <- match.arg(threshold_invariance, c("partial", "full"))
+  if (!is.logical(auto_equalize) || length(auto_equalize) != 1L || is.na(auto_equalize)) {
+    stop("`auto_equalize` must be TRUE or FALSE.", call. = FALSE)
   }
   if (!is.data.frame(data) || !is.character(trt) || length(trt) != 1L ||
       is.na(trt) || !trt %in% names(data)) {
@@ -165,13 +162,10 @@ lcfa_model <- function(
       levels_union = paste(lev_union, collapse = ", "),
       stringsAsFactors = FALSE)
   }
-  if (length(unequal) > 0L && identical(threshold_invariance, "full")) {
+  if (length(unequal) > 0L && isTRUE(auto_equalize)) {
     stop("Full threshold invariance requires matching paired response categories. ",
-         "Use threshold_invariance = 'partial' to retain unequal categories, ",
+         "Use auto_equalize = FALSE to retain unequal categories, ",
          "or supply already equalized data for 'full'.", call. = FALSE)
-  }
-  if (length(unequal) > 0L && identical(threshold_invariance, "none")) {
-    warning("Paired items have different observed categories; no threshold equality is imposed.", call. = FALSE)
   }
   level_summary <- do.call(rbind, level_summary)
   if (length(present(data[[trt]])) != 2L) {
@@ -190,14 +184,14 @@ lcfa_model <- function(
 
   # Generate thresholds directly, never by editing a rendered model string.
   partial <- NULL
-  if (threshold_invariance == "partial") {
+  if (!auto_equalize) {
     partial <- make_partial_thresholds(data, t1_items, t2_items,
                                       threshold_prefix = threshold_prefix)
     item_thresholds <- partial$syntax
   } else {
     threshold_lines <- character(nitems)
     for (i in seq_len(nitems)) {
-      if (threshold_invariance == "full") {
+      if (auto_equalize) {
         terms <- paste0(threshold_prefix, i, "_", seq_len(n_thresholds[i]),
                         "*t", seq_len(n_thresholds[i]))
         threshold_lines[i] <- paste0(t1_items[i], " + ", t2_items[i], " | ",
