@@ -144,7 +144,7 @@ dat$sim_t2 <- rowSums(dat[, paste0("item", 1:8, ".1"), drop = FALSE])
 out <- sim_mic_lcfa(
   mydata = dat,
   sim = c("sim_t1", "sim_t2"),
-  aux = c("item9", "item9.1"),
+  aux = c("item9.t1", "item9.t2"),
   trt = "trat",
   sim_discretize = "auto",
   sim_levels = 10,
