@@ -34,6 +34,10 @@
 #'   parameters in the output object.
 #' @param add_change Logical. If `TRUE`, adds `change = score_t2 - score_t1`
 #'   to the returned data frame. Defaults to `FALSE`.
+#' @param item_suffix Character vector of length two giving the suffixes
+#'   appended to item names at Time 1 and Time 2, respectively. Defaults to
+#'   `c(".t1", ".t2")`. Use `c("", ".1")` to retain the previous naming
+#'   convention.
 #'
 #' @return A list containing:
 #' \describe{
@@ -64,7 +68,8 @@ simdat <- function(
     sd_tetch = 1.0,
     rel_trt = 0.7,
     return_latent = TRUE,
-    add_change = FALSE
+    add_change = FALSE,
+    item_suffix = c(".t1", ".t2")
 ) {
 
   # -------------------------------------------------------------------------
@@ -149,6 +154,16 @@ simdat <- function(
       length(add_change) != 1L ||
       is.na(add_change)) {
     stop("`add_change` must be either TRUE or FALSE.", call. = FALSE)
+  }
+
+  if (!is.character(item_suffix) ||
+      length(item_suffix) != 2L ||
+      anyNA(item_suffix) ||
+      anyDuplicated(item_suffix)) {
+    stop(
+      "`item_suffix` must contain two distinct, non-missing character suffixes.",
+      call. = FALSE
+    )
   }
 
   # -------------------------------------------------------------------------
@@ -270,8 +285,8 @@ simdat <- function(
 
   nitems <- 10L
 
-  t1_items <- paste0("item", seq_len(nitems))
-  t2_items <- paste0("item", seq_len(nitems), ".1")
+  t1_items <- paste0("item", seq_len(nitems), item_suffix[1L])
+  t2_items <- paste0("item", seq_len(nitems), item_suffix[2L])
 
   names(datw)[seq_len(nitems)] <- t1_items
   names(datw)[nitems + seq_len(nitems)] <- t2_items
@@ -317,7 +332,8 @@ simdat <- function(
       mean_tetch = mean_tetch,
       sd_tetch = sd_tetch,
       rel_trt = rel_trt,
-      add_change = add_change
+      add_change = add_change,
+      item_suffix = item_suffix
     ),
     item_names = list(
       t1_items = t1_items,

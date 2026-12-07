@@ -27,7 +27,7 @@ Description: Provides methods for estimating minimal important change (MIC)
     and interpretation thresholds for multi-item questionnaires and single-item continuous or ordinal
     measures. Methods include predictive modelling, adjusted predictive
     modelling, improved adjusted predictive modelling using anchor reliability,
-    confirmatory factor analysis for anchor reliability, longitudinal
+    confirmatory factor analysis for anchor reliability and multi-item measure dimensionality, longitudinal
     confirmatory factor analysis for MIC estimation, longitudinal confirmatory
     factor analysis-based MIC estimation for single-item measures, and
     confirmatory factor analysis-based threshold estimation for single-item and
@@ -52,7 +52,8 @@ Imports:
     mirt,
     pROC
 Suggests:
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    BifactorIndicesCalculator
 Config/testthat/edition: 3
 URL: https://github.com/yhpua/MiCT, https://yhpua.github.io/MiCT/
 BugReports: https://github.com/yhpua/MiCT/issues

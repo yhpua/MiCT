@@ -71,7 +71,7 @@ tr_reliability_model(
   anchor = "trat",
   xsec = FALSE,
   pair_by = "suffix",
-  t1_suffix = "",
-  t2_suffix = "\\\\.1"
+  t1_suffix = "\\\\.t1",
+  t2_suffix = "\\\\.t2"
 )
 }
