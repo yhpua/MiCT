@@ -233,7 +233,7 @@ lcfa_model <- function(
               n_thresholds = n_thresholds, level_summary = level_summary,
               unconstrained_thresholds = if (is.null(partial)) NULL else partial$unconstrained_thresholds,
               threshold_mapping = if (is.null(partial)) NULL else partial$mapping,
-              threshold_invariance = threshold_invariance)
+              auto_equalize = auto_equalize)
   class(out) <- "lcfa_model"
   if (isTRUE(print_model)) print(out)
   invisible(out)
