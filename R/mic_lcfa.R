@@ -1014,7 +1014,7 @@ mic_ets_cfa_closed <- function(
 # Experimental helper for longitudinal ordinal CFA threshold syntax.
 # Matches observed cumulative boundaries across paired occasions.
 # This is a syntax-generation aid, not a validated identification strategy.
-#' Generate partially invariant longitudinal ordinal thresholds
+#' Generate longitudinal thresholds for unequal response categories
 #'
 #' Preserve observed response codes at each occasion and label corresponding
 #' cumulative response boundaries equally. Return the lavaan threshold syntax
@@ -1029,14 +1029,14 @@ mic_ets_cfa_closed <- function(
 #' @noRd
 #' @examples
 #' x <- data.frame(item1 = c(0, 1, 3, 0), item1.1 = c(0, 1, 2, 3))
-#' make_partial_thresholds(x, "item1", "item1.1")$unconstrained_thresholds
-make_partial_thresholds <- function(
+#' make_unmatched_thresholds(x, "item1", "item1.1")$unconstrained_thresholds
+make_unmatched_thresholds <- function(
     dat,         # Paired item responses
     t1_items,    # T1 item names
     t2_items,    # T2 item names
     threshold_prefix = "b" # Prefix used for lavaan threshold labels
 ) {
-  # PURPOSE: Generate partial longitudinal threshold-invariance syntax.
+  # PURPOSE: Generate shared-boundary constraints while leaving unmatched thresholds free.
   # BEHAVIOR: Share matching boundaries; combine identical item pairs.
   # OUTPUT: Syntax and mappings, including unconstrained thresholds.
   stopifnot(
