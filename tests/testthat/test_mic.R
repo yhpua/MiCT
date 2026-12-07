@@ -68,8 +68,8 @@ test_that("mim_dimen fits independent ordinal one-factor CFAs", {
   items <- c(sim$item_names$t1_items, sim$item_names$t2_items)
   out <- mim_dimen(sim$datw[, items, drop = FALSE],
                    pair_by = "suffix",
-                   t1_suffix = "\\\\.t1",
-                   t2_suffix = "\\\\.t2",
+                   t1_suffix = "\\.t1",
+                   t2_suffix = "\\.t2",
                    verbose = FALSE)
 
   expect_s3_class(out, "mim_dimen")
