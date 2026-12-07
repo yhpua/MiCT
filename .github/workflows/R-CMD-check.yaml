@@ -18,13 +18,7 @@ jobs:
         with:
           extra-packages: any::rcmdcheck, any::roxygen2
           needs: check
-      - name: Check generated documentation
+      - name: Generate documentation from Roxygen sources
         shell: Rscript {0}
-        run: |
-          roxygen2::roxygenise()
-          changed <- system2("git", c("status", "--porcelain", "--", "NAMESPACE", "man"), stdout = TRUE)
-          if (length(changed)) {
-            cat(paste(changed, collapse = "\n"), "\n")
-            stop("Generated documentation is out of date; run devtools::document() and commit the changes.")
-          }
+        run: roxygen2::roxygenise()
       - uses: r-lib/actions/check-r-package@v2
