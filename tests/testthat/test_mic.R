@@ -91,3 +91,16 @@ test_that("mim_dimen cross-sectional analysis excludes anchor and scores", {
   expect_equal(nrow(out$fit_summary), 1L)
   expect_true(all(is.na(out$bifactor_summary)))
 })
+
+test_that("sim_mic_lcfa example item selection follows simdat suffixes", {
+  set.seed(123)
+  sim <- simdat(N = 100, add_change = TRUE)
+  dat <- sim$datw
+  dat$sim_t1 <- rowSums(dat[, paste0("item", 1:8, ".t1"), drop = FALSE])
+  dat$sim_t2 <- rowSums(dat[, paste0("item", 1:8, ".t2"), drop = FALSE])
+
+  expect_length(dat$sim_t1, 100L)
+  expect_length(dat$sim_t2, 100L)
+  expect_true(all(is.finite(dat$sim_t1)))
+  expect_true(all(is.finite(dat$sim_t2)))
+})
