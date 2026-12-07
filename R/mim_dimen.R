@@ -16,13 +16,9 @@
 #' one-factor CFA. Omega total is available in the complete calculator output
 #' but is not included in the summary table.
 #'
-#' ECV is the general factor's share of common variance; OmegaH is its share
-#' of total-score variance on the metric defined by the calculator; PUC is the
-#' proportion of item pairs that do not share a specific factor. For ordinal
-#' indicators, the interpretation of OmegaH depends on the scoring metric.
-#' These indices are descriptive and do not establish dimensionality by fixed
-#' cutoffs. MI > 3.84 and absolute SEPC.all > 0.20 are screening heuristics,
-#' not rules for modifying the model.
+#' ECV is the general factor's contribution to the total common variance;
+#' OmegaH is the general factor's contribution to the total score variance;
+#' PUC is the proportion of item pairs that do not share a specific factor.
 #'
 #' @param data Data frame containing only PROM item responses, in T1-then-T2
 #'   order when `pair_by = "position"`. Ordinal items must be numeric or ordered
