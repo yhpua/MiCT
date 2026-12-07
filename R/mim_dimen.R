@@ -76,11 +76,11 @@
 #' # Illustrative specific factor at T1 only (not evidence of local dependence).
 #' out_bf <- mim_dimen(sim$datw[, items], pair_by = "suffix",
 #'   t1_suffix = "\\.t1", t2_suffix = "\\.t2",
-#'   specific_factors = list(T1 = list(S1 = sim$item_names$t1_items[1:3])),
+#'   specific_factors = list(T1 = list(S1 = c("item1.t1", "item2.t1"))),
 #'   print_model = FALSE)
 #' out_bf$bifactor_summary
 #' x <- mim_dimen(sim$datw[, sim$item_names$t1_items], xsec = TRUE,
-#'   specific_factors = list(T1 = list(S1 = sim$item_names$t1_items[1:3])),
+#'   specific_factors = list(T1 = list(S1 = c("item1.t1", "item2.t1"))),
 #'   print_model = FALSE)
 #' x$bifactor_summary
 #' }
