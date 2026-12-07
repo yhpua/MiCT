@@ -31,8 +31,13 @@
 #' @examples
 #' set.seed(123)
 #' sim <- simdat(N = 500)
-#' dat <- sim$datw[, c(sim$item_names$t1_items,
-#'                    sim$item_names$t2_items, "trat")]
+#' dat <- sim$datw[, c(
+#'   "item1.t1", "item2.t1", "item3.t1", "item4.t1", "item5.t1",
+#'   "item6.t1", "item7.t1", "item8.t1", "item9.t1", "item10.t1",
+#'   "item1.t2", "item2.t2", "item3.t2", "item4.t2", "item5.t2",
+#'   "item6.t2", "item7.t2", "item8.t2", "item9.t2", "item10.t2",
+#'   "trat"
+#' )]
 #' mod <- lcfa_model(dat, trt = "trat", pair_by = "suffix",
 #'                   t1_suffix = "\\.t1", t2_suffix = "\\.t2", print_model = FALSE)
 #' mod$model
