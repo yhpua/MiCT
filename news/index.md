@@ -2,6 +2,8 @@
 
 ## MiCT 2.0.0
 
+CRAN release: 2026-08-09
+
 ### Package history
 
 `MiCT` is the renamed and substantially extended successor to the

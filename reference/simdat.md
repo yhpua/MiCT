@@ -18,7 +18,8 @@ simdat(
   sd_tetch = 1,
   rel_trt = 0.7,
   return_latent = TRUE,
-  add_change = FALSE
+  add_change = FALSE,
+  item_suffix = c(".t1", ".t2")
 )
 ```
 
@@ -68,6 +69,13 @@ simdat(
   Logical. If `TRUE`, adds `change = score_t2 - score_t1` to the
   returned data frame. Defaults to `FALSE`.
 
+- item_suffix:
+
+  Character vector of length two giving the suffixes appended to item
+  names at Time 1 and Time 2, respectively. Defaults to
+  `c(".t1", ".t2")`. Use `c("", ".1")` to retain the previous naming
+  convention.
+
 ## Value
 
 A list containing:
@@ -113,10 +121,10 @@ set.seed(123)
 sim <- simdat(N = 200, add_change = TRUE)
 
 names(sim$datw)
-#>  [1] "item1"    "item2"    "item3"    "item4"    "item5"    "item6"   
-#>  [7] "item7"    "item8"    "item9"    "item10"   "item1.1"  "item2.1" 
-#> [13] "item3.1"  "item4.1"  "item5.1"  "item6.1"  "item7.1"  "item8.1" 
-#> [19] "item9.1"  "item10.1" "trat"     "score_t1" "score_t2" "change"  
+#>  [1] "item1.t1"  "item2.t1"  "item3.t1"  "item4.t1"  "item5.t1"  "item6.t1" 
+#>  [7] "item7.t1"  "item8.t1"  "item9.t1"  "item10.t1" "item1.t2"  "item2.t2" 
+#> [13] "item3.t2"  "item4.t2"  "item5.t2"  "item6.t2"  "item7.t2"  "item8.t2" 
+#> [19] "item9.t2"  "item10.t2" "trat"      "score_t1"  "score_t2"  "change"   
 sim$truth
 #> $target_rel_trt
 #> [1] 0.7
