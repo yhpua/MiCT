@@ -9,9 +9,9 @@ test_that("partial threshold syntax preserves unequal observed categories", {
   out <- lcfa_model(
     data = dat, trt = "trat", pair_by = "suffix",
     t1_suffix = "\\.t1", t2_suffix = "\\.t2",
-    threshold_invariance = "partial", print_model = FALSE
+    auto_equalize = FALSE, print_model = FALSE
   )
-  expect_identical(out$threshold_invariance, "partial")
+  expect_identical(out$auto_equalize, FALSE)
   expect_true(nrow(out$unconstrained_thresholds) > 0L)
   expect_match(out$model, "item1.t1 |", fixed = TRUE)
   expect_match(out$model, "item1.t2 |", fixed = TRUE)
@@ -19,7 +19,7 @@ test_that("partial threshold syntax preserves unequal observed categories", {
   expect_error(lcfa_model(
     data = dat, trt = "trat", pair_by = "suffix",
     t1_suffix = "\\.t1", t2_suffix = "\\.t2",
-    threshold_invariance = "full", print_model = FALSE
+    auto_equalize = TRUE, print_model = FALSE
   ), "matching paired response categories")
 })
 
@@ -31,9 +31,9 @@ test_that("full threshold syntax is available for matched categories", {
     item2.t2 = c(0, 1, 2, 3, 0, 1),
     trat = c(0, 1, 0, 1, 0, 1)
   )
-  out <- lcfa_model(dat, trt = "trat", threshold_invariance = "full",
+  out <- lcfa_model(dat, trt = "trat", auto_equalize = TRUE,
                     print_model = FALSE)
-  expect_identical(out$threshold_invariance, "full")
+  expect_identical(out$auto_equalize, TRUE)
   expect_null(out$unconstrained_thresholds)
   expect_match(out$model, "item1.t1 + item1.t2 |", fixed = TRUE)
 })
