@@ -185,7 +185,7 @@ lcfa_model <- function(
   # Generate thresholds directly, never by editing a rendered model string.
   partial <- NULL
   if (!auto_equalize) {
-    partial <- make_partial_thresholds(data, t1_items, t2_items,
+    partial <- make_unmatched_thresholds(data, t1_items, t2_items,
                                       threshold_prefix = threshold_prefix)
     item_thresholds <- partial$syntax
   } else {
