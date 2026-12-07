@@ -5,17 +5,18 @@
 #'
 #' The input data should contain paired Time 1 and Time 2 PROM items plus one
 #' transition rating variable. Item pairs may be identified by column position
-#' or by suffixes. Under full invariance, paired item levels are equalized using
-#' `equalize_levels()` when `threshold_invariance = "full"`; otherwise original
-#' item responses are retained and matched thresholds are constrained.
+#' or by suffixes. By default, paired item categories are equalized using `equalize_levels()`.
+#' With `auto_equalize = FALSE`, original response categories are retained,
+#' shared cumulative thresholds are constrained, and unmatched thresholds are free.
 #'
 #' The LCFA model estimates the MIC on the latent-change scale. This latent MIC
 #' is then mapped onto the observed PROM summed-score metric using an expected
 #' score function.
 #'
 #' @details
-#' The default now uses partial threshold invariance without category collapsing.
-#' `"full"` reproduces the former equalization-based model. The expected-score
+#' The default equalizes paired categories. With `auto_equalize = FALSE`,
+#' unmatched thresholds are left unconstrained; this does not imply measurement
+#' non-invariance. The expected-score
 #' mapping still uses T1 item parameters and T1 observed response values; it
 #' does not yet implement a hybrid T1/T2 threshold reconstruction.
 #'
@@ -73,8 +74,8 @@
 #' @param trt Character. Name of the transition rating variable. If `NULL`, the
 #'   final column of `mydat` is used.
 #' @param model Optional complete lavaan model syntax. If `NULL`, the model is
-#'   generated directly by `lcfa_model()` using the selected threshold strategy
-#'   when partial invariance is selected. When supplied, the model is used as-is
+#'   generated directly by `lcfa_model()` using the selected category-handling
+#'   strategy. When supplied, the model is used as-is
 #'   before applying `replace_model` and `add_model`.
 #' @param replace_model Optional named character vector of literal text
 #'   substitutions, with original model fragments as names and replacements as
@@ -87,11 +88,10 @@
 #'   equal to `trt_cut` are coded as 1, and lower values are coded as 0. If the
 #'   transition rating is already binary, the larger value is coded as 1 and
 #'   `trt_cut` is ignored.
-#' @param threshold_invariance Character; `"partial"` (default) preserves
-#'   observed response codes and constrains matched cumulative thresholds, while
-#'   `"full"` first calls `equalize_levels()` and constrains all retained
-#'   thresholds equal across occasions. This changes the default from earlier
-#'   MiCT releases. Partial invariance is experimental and requires model checks.
+#' @param auto_equalize Logical. `TRUE` (default) equalizes paired response
+#'   categories using `equalize_levels()`. `FALSE` preserves original categories,
+#'   constrains shared cumulative thresholds, and leaves unmatched thresholds
+#'   unconstrained. Unmatched thresholds do not imply measurement non-invariance.
 #' @param pair_by Character. Pairing method passed to `equalize_levels()` and
 #'   `lcfa_model()`. `"position"` assumes Time 1 items followed by Time 2
 #'   items. `"suffix"` detects pairs using `t1_suffix` and `t2_suffix`.
@@ -100,7 +100,7 @@
 #' @param t2_suffix Regex suffix identifying Time 2 items when
 #'   `pair_by = "suffix"`.
 #' @param min_resp Integer. Minimum cell count for category collapsing when
-#'   `threshold_invariance = "full"`; ignored for `"partial"`.
+#'   `auto_equalize = TRUE`; ignored when `FALSE`.
 #' @param B Integer. Number of bootstrap samples. Bootstrap confidence
 #'   intervals are computed only if `B >= 100`.
 #' @param report_every Integer. Progress message interval during bootstrapping.
@@ -113,7 +113,7 @@
 #'   CFA/probit expected-score method, and `"both"` returns both mappings.
 #' @param return_prepared Logical. If `TRUE`, returns prepared data, generated
 #'   model, fitted LCFA object, bootstrap details, and a table of unconstrained
-#'   item thresholds in partial-invariance models. The table describes the
+#'   item thresholds when `auto_equalize = FALSE`. The table describes the
 #'   generated model, not arbitrary edits made using `model` or `replace_model`.
 #' @param print_model Logical. If `TRUE`, prints the generated lavaan model.
 #' @param verbose Logical. If `TRUE`, prints progress messages.
@@ -160,7 +160,7 @@
 #'   mydat = mydat,
 #'   trt = "trat",
 #'   trt_cut = 1,
-#'   threshold_invariance = "partial",
+#'   auto_equalize = FALSE,
 #'   pair_by = "suffix",
 #'   t1_suffix = "\\.t1",
 #'   t2_suffix = "\\.t2",
@@ -194,7 +194,7 @@ mic_lcfa <- function(
     replace_model = NULL,                  # Named literal substitutions
     add_model = NULL,                      # Additional lavaan syntax
     trt_cut = 1,                             # Anchor dichotomization cutpoint
-    threshold_invariance = c("partial", "full"), # Threshold strategy
+    auto_equalize = TRUE,                     # Equalize paired item categories
     pair_by = c("position", "suffix"),      # Item pairing convention
     t1_suffix = NULL,                        # Baseline item suffix
     t2_suffix = NULL,                        # Follow-up item suffix
@@ -208,12 +208,14 @@ mic_lcfa <- function(
     verbose = TRUE                           # Progress output
 ) {
   # PURPOSE: Estimate anchor-based MIC and present-state bias using LCFA.
-  # ARGUMENTS: threshold_invariance selects partial or full constraints.
-  # BEHAVIOR: Partial retains observed categories; full equalizes them.
+  # ARGUMENTS: auto_equalize controls category equalization.
+  # BEHAVIOR: FALSE retains categories and frees unmatched thresholds.
   # Model replacements are applied before additional lavaan syntax.
   # OUTPUT: Optional fitted model and unconstrained-threshold diagnostics.
 
-  threshold_invariance <- match.arg(threshold_invariance)
+  if (!is.logical(auto_equalize) || length(auto_equalize) != 1L || is.na(auto_equalize)) {
+    stop("`auto_equalize` must be TRUE or FALSE.", call. = FALSE)
+  }
   pair_by <- match.arg(pair_by)
   score_method <- match.arg(score_method)
 
@@ -277,7 +279,7 @@ mic_lcfa <- function(
 
   eq <- NULL
 
-  if (threshold_invariance == "full") {
+  if (isTRUE(auto_equalize)) {
 
     eq <- equalize_levels(
       data = item_data_raw,
@@ -348,12 +350,12 @@ mic_lcfa <- function(
     t1_suffix = t1_suffix,
     t2_suffix = t2_suffix,
     pair_map = pair_map,
-    threshold_invariance = threshold_invariance,
+    auto_equalize = auto_equalize,
     print_model = FALSE
   )
   model_lcfa <- if (is.null(model)) mod_obj$model else model
-  if (!is.null(model) && threshold_invariance == "partial") {
-    warning("A custom `model` overrides the generated partial-invariance syntax; ",
+  if (!is.null(model) && !auto_equalize) {
+    warning("A custom `model` overrides the generated unmatched-threshold syntax; ",
             "verify its constraints before interpreting the MIC.", call. = FALSE)
   }
 
@@ -490,7 +492,7 @@ mic_lcfa <- function(
 
       # The fixed lavaan syntax requires the original category structure.
       # Reject resamples missing a category in any item or in the anchor.
-      if (threshold_invariance == "partial") {
+      if (!auto_equalize) {
         ordered_vars <- c(mod_obj$t1_items, mod_obj$t2_items, trt)
         preserved <- all(vapply(ordered_vars, function(nm) {
           identical(sort(unique(mydat_boot[[nm]][!is.na(mydat_boot[[nm]])])),
