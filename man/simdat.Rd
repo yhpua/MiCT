@@ -13,7 +13,8 @@ simdat(
   sd_tetch = 1,
   rel_trt = 0.7,
   return_latent = TRUE,
-  add_change = FALSE
+  add_change = FALSE,
+  item_suffix = c(".t1", ".t2")
 )
 }
 \arguments{
@@ -43,6 +44,11 @@ parameters in the output object.}
 
 \item{add_change}{Logical. If \code{TRUE}, adds \code{change = score_t2 - score_t1}
 to the returned data frame. Defaults to \code{FALSE}.}
+
+\item{item_suffix}{Character vector of length two giving the suffixes
+appended to item names at Time 1 and Time 2, respectively. Defaults to
+\code{c(".t1", ".t2")}. Use \code{c("", ".1")} to retain the previous naming
+convention.}
 }
 \value{
 A list containing:
