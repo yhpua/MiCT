@@ -998,3 +998,119 @@ mic_ets_cfa_closed <- function(
   ets_baseline <- cfa_expected_test_score_marginal(
     mu = 0,
     item_parameters = item_parameters
+  )
+
+  ets_shifted <- cfa_expected_test_score_marginal(
+    mu = MIC.theta,
+    item_parameters = item_parameters
+  )
+
+  as.numeric(ets_shifted - ets_baseline)
+}
+
+
+# Experimental helper for longitudinal ordinal CFA threshold syntax.
+# Matches observed cumulative boundaries across paired occasions.
+# This is a syntax-generation aid, not a validated identification strategy.
+#' Generate partially invariant longitudinal ordinal thresholds
+#'
+#' Preserve observed response codes at each occasion and label corresponding
+#' cumulative response boundaries equally. Return the lavaan threshold syntax
+#' and a diagnostic table listing only unconstrained thresholds.
+#'
+#' @param dat Data frame of paired numeric ordinal items.
+#' @param t1_items Character vector of baseline item column names.
+#' @param t2_items Character vector of follow-up item column names in matching order.
+#' @param threshold_prefix Prefix for lavaan threshold labels.
+#' @return List with `syntax` (character scalar), `unconstrained_thresholds`
+#'   (data frame), and `mapping` (full diagnostic data frame).
+#' @noRd
+#' @examples
+#' x <- data.frame(item1 = c(0, 1, 3, 0), item1.1 = c(0, 1, 2, 3))
+#' make_partial_thresholds(x, "item1", "item1.1")$unconstrained_thresholds
+make_partial_thresholds <- function(
+    dat,         # Paired item responses
+    t1_items,    # T1 item names
+    t2_items,    # T2 item names
+    threshold_prefix = "b" # Prefix used for lavaan threshold labels
+) {
+  # PURPOSE: Generate partial longitudinal threshold-invariance syntax.
+  # BEHAVIOR: Share matching boundaries; combine identical item pairs.
+  # OUTPUT: Syntax and mappings, including unconstrained thresholds.
+  stopifnot(
+    is.character(threshold_prefix), length(threshold_prefix) == 1L,
+    !is.na(threshold_prefix), grepl("^[A-Za-z][A-Za-z0-9_.]*$", threshold_prefix),
+    is.data.frame(dat),
+    is.character(t1_items),
+    is.character(t2_items),
+    length(t1_items) == length(t2_items),
+    length(t1_items) > 0L,
+    !anyNA(c(t1_items, t2_items)),
+    !anyDuplicated(c(t1_items, t2_items)),
+    all(c(t1_items, t2_items) %in% names(dat))
+  )
+
+  lines <- character()
+  mapping <- vector("list", length(t1_items))
+
+  for (i in seq_along(t1_items)) {
+    x1 <- t1_items[i]
+    x2 <- t2_items[i]
+
+    if (!is.numeric(dat[[x1]]) || !is.numeric(dat[[x2]])) {
+      stop("Paired items must have numeric response codes: ", x1, " / ", x2,
+           call. = FALSE)
+    }
+
+    lev1 <- sort(unique(dat[[x1]][!is.na(dat[[x1]])]))
+    lev2 <- sort(unique(dat[[x2]][!is.na(dat[[x2]])]))
+    if (length(lev1) < 2L || length(lev2) < 2L) {
+      stop("Each item must have at least two observed categories: ", x1,
+           " / ", x2, call. = FALSE)
+    }
+
+    b1 <- lev1[-1L]
+    b2 <- lev2[-1L]
+    common <- intersect(b1, b2)
+
+    lab1 <- ifelse(b1 %in% common, paste0(threshold_prefix, i, "_", b1),
+                   paste0(threshold_prefix, i, "_t1_", b1))
+    lab2 <- ifelse(b2 %in% common, paste0(threshold_prefix, i, "_", b2),
+                   paste0(threshold_prefix, i, "_t2_", b2))
+
+    # Avoid invalid lavaan labels when numeric codes contain punctuation.
+    if (!all(grepl("^[A-Za-z][A-Za-z0-9_.]*$", c(lab1, lab2)))) {
+      stop("Response codes produce invalid lavaan labels; use integer category codes.",
+           call. = FALSE)
+    }
+
+    terms1 <- paste0(lab1, "*t", seq_along(b1))
+    terms2 <- paste0(lab2, "*t", seq_along(b2))
+    # Use compact syntax when both occasions have identical thresholds.
+    if (identical(lev1, lev2) && identical(lab1, lab2)) {
+      lines <- c(lines, paste0(
+        x1, " + ", x2, " | ", paste(terms1, collapse = " + ")
+      ))
+    } else {
+      lines <- c(lines,
+                 paste0(x1, " | ", paste(terms1, collapse = " + ")),
+                 paste0(x2, " | ", paste(terms2, collapse = " + ")))
+    }
+
+    mapping[[i]] <- rbind(
+      data.frame(item = i, time = "T1", variable = x1,
+                 boundary = b1, threshold = paste0("t", seq_along(b1)),
+                 label = lab1, constrained = b1 %in% common),
+      data.frame(item = i, time = "T2", variable = x2,
+                 boundary = b2, threshold = paste0("t", seq_along(b2)),
+                 label = lab2, constrained = b2 %in% common)
+    )
+  }
+
+  full_mapping <- do.call(rbind, mapping)
+  list(
+    syntax = paste(lines, collapse = "\n"),
+    unconstrained_thresholds = full_mapping[!full_mapping$constrained, , drop = FALSE],
+    mapping = full_mapping
+  )
+}
