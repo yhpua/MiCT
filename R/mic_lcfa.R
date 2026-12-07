@@ -648,7 +648,7 @@ mic_lcfa <- function(
     MIC.ets.irt = MIC.ets.irt,
     MIC.ets.cfa = MIC.ets.cfa,
     score_method = score_method,
-    threshold_invariance = threshold_invariance,
+    auto_equalize = auto_equalize,
     MIC_CI = MIC_CI,
     MIC_CI_irt = MIC_CI_irt,
     MIC_CI_cfa = MIC_CI_cfa,
