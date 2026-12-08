@@ -2,14 +2,13 @@
 
 ## Changes in version 2.1.0 (8 Dec 2026)
 
-- [`simdat()`](https://yhpua.github.io/MiCT/reference/simdat.md) now
-  names simulated item responses with `.t1` and `.t2` suffixes by
-  default.
+- [`simdat()`](https://yhpua.github.io/MiCT/reference/simdat.md) names
+  simulated item responses with `.t1` and `.t2` suffixes by default.
 - Added
   [`mim_dimen()`](https://yhpua.github.io/MiCT/reference/mim_dimen.md)
-  for cross-sectional and separate T1/T2 CFA, with optional
-  user-specified bifactor models and ECV, omega hierarchical, and PUC
-  diagnostics.
+  for cross-sectional and separate T1/T2 one-factor CFA models, with
+  optional user-specified bifactor models and ECV, omega hierarchical,
+  and PUC diagnostics.
 - Updated
   [`mic_lcfa()`](https://yhpua.github.io/MiCT/reference/mic_lcfa.md) and
   [`lcfa_model()`](https://yhpua.github.io/MiCT/reference/lcfa_model.md)
