@@ -12,4 +12,5 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^\sandbox$
 ^CRAN-SUBMISSION$
