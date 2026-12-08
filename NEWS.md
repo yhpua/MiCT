@@ -3,6 +3,8 @@
 * `simdat()` now names simulated item responses with `.t1` and `.t2` suffixes by default; `item_suffix = c("", ".1")` restores the former naming convention.
 * Added `mim_dimen()` for cross-sectional and separate T1/T2 ordinal CFA, with optional user-specified bifactor models and ECV, omega hierarchical, and PUC diagnostics.
 * Updated simulation-based examples to use the new suffixes; the item-pairing APIs continue to support legacy datasets.
+* Updated `mic_lcfa()` and `lcfa_model()` response-category handling. With `auto_equalize = TRUE` (default), paired item categories are equalized before fitting; with `FALSE`, original categories are retained, shared cumulative thresholds are constrained equal, and unmatched thresholds are left unconstrained.
+* Added `add_model` and `replace_model` arguments to `mic_lcfa()` for appending or replacing lavaan model syntax.
 
 ## Changes in version 2.0.0 (9 Aug 2026)
 
