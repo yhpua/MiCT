@@ -1,6 +1,20 @@
 # Changelog
 
-## MiCT 2.0.0
+## Changes in version 2.1.0 (8 Dec 2026)
+
+- [`simdat()`](https://yhpua.github.io/MiCT/reference/simdat.md) now
+  names simulated item responses with `.t1` and `.t2` suffixes by
+  default; `item_suffix = c("", ".1")` restores the former naming
+  convention.
+- Added
+  [`mim_dimen()`](https://yhpua.github.io/MiCT/reference/mim_dimen.md)
+  for cross-sectional and separate T1/T2 ordinal CFA, with optional
+  user-specified bifactor models and ECV, omega hierarchical, and PUC
+  diagnostics.
+- Updated simulation-based examples to use the new suffixes; the
+  item-pairing APIs continue to support legacy datasets.
+
+## Changes in version 2.0.0 (9 Aug 2026)
 
 CRAN release: 2026-08-09
 
