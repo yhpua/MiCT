@@ -1,6 +1,6 @@
 ## Changes in version 2.1.0 (8 Dec 2026)
-* `simdat()` now names simulated item responses with `.t1` and `.t2` suffixes by default. 
-* Added `mim_dimen()` for cross-sectional and separate T1/T2 CFA, with optional user-specified bifactor models and ECV, omega hierarchical, and PUC diagnostics.
+* `simdat()` names simulated item responses with `.t1` and `.t2` suffixes by default. 
+* Added `mim_dimen()` for cross-sectional and separate T1/T2 one-factor CFA models, with optional user-specified bifactor models and ECV, omega hierarchical, and PUC diagnostics.
 * Updated `mic_lcfa()` and `lcfa_model()` response-category handling. With `auto_equalize = TRUE` (default), item categories are collapsed so that the same items have the same response categories. With `auto_equalize = `FALSE`, original item categories are retained, shared thresholds are constrained equal and unmatched thresholds are left unconstrained.
 * Added `add_model` and `replace_model` arguments to `mic_lcfa()` for appending or replacing lavaan model syntax.
 
