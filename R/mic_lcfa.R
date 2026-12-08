@@ -5,14 +5,21 @@
 #'
 #' The input data should contain paired Time 1 and Time 2 PROM items plus one
 #' transition rating variable. Item pairs may be identified by column position
-#' or by suffixes. By default, paired item levels are first equalized using
-#' `equalize_levels()`, and lavaan syntax is generated using `lcfa_model()`.
+#' or by suffixes. By default, paired item categories are equalized using `equalize_levels()`.
+#' With `auto_equalize = FALSE`, original response categories are retained,
+#' shared cumulative thresholds are constrained, and unmatched thresholds are free.
 #'
 #' The LCFA model estimates the MIC on the latent-change scale. This latent MIC
 #' is then mapped onto the observed PROM summed-score metric using an expected
 #' score function.
 #'
 #' @details
+#' The default equalizes paired categories. With `auto_equalize = FALSE`,
+#' unmatched thresholds are left unconstrained; this does not imply measurement
+#' non-invariance. The expected-score
+#' mapping still uses T1 item parameters and T1 observed response values; it
+#' does not yet implement a hybrid T1/T2 threshold reconstruction.
+#'
 #' The LCFA model uses both Time 1 and Time 2 item responses, together with the
 #' transition rating, to estimate the latent MIC and present-state bias. The
 #' latent MIC is then mapped onto the observed PROM summed-score metric.
@@ -66,15 +73,25 @@
 #'   one transition rating variable.
 #' @param trt Character. Name of the transition rating variable. If `NULL`, the
 #'   final column of `mydat` is used.
-#' @param model Optional lavaan model syntax. If `NULL`, the model is generated
-#'   automatically using `lcfa_model()`.
+#' @param model Optional complete lavaan model syntax. If `NULL`, the model is
+#'   generated directly by `lcfa_model()` using the selected category-handling
+#'   strategy. When supplied, the model is used as-is
+#'   before applying `replace_model` and `add_model`.
+#' @param replace_model Optional named character vector of literal text
+#'   substitutions, with original model fragments as names and replacements as
+#'   values. Each original fragment must occur exactly once. No regular
+#'   expressions are used. Applied after `model` selection, before `add_model`.
+#' @param add_model Optional nonempty character scalar of lavaan syntax to
+#'   append to the selected or modified model (e.g., residual covariances).
 #' @param trt_cut Numeric. Cutpoint used to dichotomize the transition rating
 #'   variable when it has more than two observed values. Values greater than or
 #'   equal to `trt_cut` are coded as 1, and lower values are coded as 0. If the
 #'   transition rating is already binary, the larger value is coded as 1 and
 #'   `trt_cut` is ignored.
-#' @param auto_equalize Logical. If `TRUE`, item levels are equalized using
-#'   `equalize_levels()`.
+#' @param auto_equalize Logical. `TRUE` (default) equalizes paired response
+#'   categories using `equalize_levels()`. `FALSE` preserves original categories,
+#'   constrains shared cumulative thresholds, and leaves unmatched thresholds
+#'   unconstrained. Unmatched thresholds do not imply measurement non-invariance.
 #' @param pair_by Character. Pairing method passed to `equalize_levels()` and
 #'   `lcfa_model()`. `"position"` assumes Time 1 items followed by Time 2
 #'   items. `"suffix"` detects pairs using `t1_suffix` and `t2_suffix`.
@@ -82,8 +99,8 @@
 #'   `pair_by = "suffix"`.
 #' @param t2_suffix Regex suffix identifying Time 2 items when
 #'   `pair_by = "suffix"`.
-#' @param min_resp Integer. Minimum number of responses required in each
-#'   response category before collapsing.
+#' @param min_resp Integer. Minimum cell count for category collapsing when
+#'   `auto_equalize = TRUE`; ignored when `FALSE`.
 #' @param B Integer. Number of bootstrap samples. Bootstrap confidence
 #'   intervals are computed only if `B >= 100`.
 #' @param report_every Integer. Progress message interval during bootstrapping.
@@ -95,7 +112,9 @@
 #'   `"irt"` uses `mirt::expected.test()`, `"cfa"` uses the closed-form
 #'   CFA/probit expected-score method, and `"both"` returns both mappings.
 #' @param return_prepared Logical. If `TRUE`, returns prepared data, generated
-#'   model, fitted LCFA object, and bootstrap details.
+#'   model, fitted LCFA object, bootstrap details, and a table of unconstrained
+#'   item thresholds when `auto_equalize = FALSE`. The table describes the
+#'   generated model, not arbitrary edits made using `model` or `replace_model`.
 #' @param print_model Logical. If `TRUE`, prints the generated lavaan model.
 #' @param verbose Logical. If `TRUE`, prints progress messages.
 #'
@@ -113,24 +132,32 @@
 #' If `return_prepared = TRUE`, the returned object also contains the prepared
 #' data, generated lavaan model, fitted LCFA object, and bootstrap values.
 #'
+#' @details
+#' **Model customization.** By default, the standard LCFA model is generated.
+#' `replace_model` makes exact, one-to-one literal substitutions in that syntax;
+#' `add_model` appends additional syntax. When `model` is supplied, the same
+#' modifications are applied to the supplied model instead. Replacement keys
+#' must be unique, nonempty, and occur exactly once, otherwise an error is
+#' raised. The resulting syntax is used for both the original fit and bootstrap
+#' refits. Preserve the `psb` and `b_param` defined parameters (or supported
+#' MIC aliases), and use the same item preparation when comparing models.
+#' Changes to invariance constraints require checking model identification.
+#'
 #' @examples
 #' \donttest{
 #' set.seed(123)
 #' sim <- simdat(N = 500, add_change = TRUE)
-#' dat <- sim$datw
-#'
-#' mydat <- dat[, c(
-#'   sim$item_names$t1_items,
-#'   sim$item_names$t2_items,
+#' mydat <- sim$datw[, c(
+#'   paste0("item", 1:10, ".t1"),
+#'   paste0("item", 1:10, ".t2"),
 #'   "trat"
 #' )]
-#'
 #'
 #' out_both <- mic_lcfa(
 #'   mydat = mydat,
 #'   trt = "trat",
 #'   trt_cut = 1,
-#'   auto_equalize = TRUE,
+#'   auto_equalize = FALSE,
 #'   pair_by = "suffix",
 #'   t1_suffix = "\\.t1",
 #'   t2_suffix = "\\.t2",
@@ -142,30 +169,49 @@
 #' )
 #'
 #' out_both$MIC.ets
+#' # Example: append a within-time residual covariance using actual item names.
+#' # For a custom model, use the same pairing and preprocessing options.
+#' out_ld <- mic_lcfa(
+#'   mydat = mydat, trt = "trat", pair_by = "suffix",
+#'   t1_suffix = "\\.t1", t2_suffix = "\\.t2",
+#'   add_model = "item1.t1 ~~ item2.t1",
+#'   score_method = "cfa", B = 0, print_model = FALSE, verbose = FALSE
+#' )
+#' out_ld
 #' }
 #'
 #' @seealso [lcfa_model()], [equalize_levels()], [simdat()]
 #'
 #' @export
 mic_lcfa <- function(
-    mydat,
-    trt = NULL,
-    model = NULL,
-    trt_cut = 1,
-    auto_equalize = TRUE,
-    pair_by = c("position", "suffix"),
-    t1_suffix = NULL,
-    t2_suffix = NULL,
-    min_resp = 5L,
-    B = 0L,
-    report_every = 100L,
-    N_ets = 5000L,
-    score_method = c("irt", "cfa", "both"),
-    return_prepared = FALSE,
-    print_model = TRUE,
-    verbose = TRUE
+    mydat,                                   # Paired items and anchor
+    trt = NULL,                              # Anchor column name
+    model = NULL,                          # Optional complete lavaan syntax
+    replace_model = NULL,                  # Named literal substitutions
+    add_model = NULL,                      # Additional lavaan syntax
+    trt_cut = 1,                             # Anchor dichotomization cutpoint
+    auto_equalize = TRUE,                     # Equalize paired item categories
+    pair_by = c("position", "suffix"),      # Item pairing convention
+    t1_suffix = NULL,                        # Baseline item suffix
+    t2_suffix = NULL,                        # Follow-up item suffix
+    min_resp = 5L,                           # Full-mode collapse threshold
+    B = 0L,                                 # Bootstrap resamples
+    report_every = 100L,                     # Bootstrap reporting frequency
+    N_ets = 5000L,                           # IRT Monte Carlo sample size
+    score_method = c("irt", "cfa", "both"), # Expected-score mapping
+    return_prepared = FALSE,                 # Return diagnostic objects
+    print_model = TRUE,                      # Display lavaan syntax
+    verbose = TRUE                           # Progress output
 ) {
+  # PURPOSE: Estimate anchor-based MIC and present-state bias using LCFA.
+  # ARGUMENTS: auto_equalize controls category equalization.
+  # BEHAVIOR: FALSE retains categories and frees unmatched thresholds.
+  # Model replacements are applied before additional lavaan syntax.
+  # OUTPUT: Optional fitted model and unconstrained-threshold diagnostics.
 
+  if (!is.logical(auto_equalize) || length(auto_equalize) != 1L || is.na(auto_equalize)) {
+    stop("`auto_equalize` must be TRUE or FALSE.", call. = FALSE)
+  }
   pair_by <- match.arg(pair_by)
   score_method <- match.arg(score_method)
 
@@ -290,41 +336,65 @@ mic_lcfa <- function(
   mydat_lcfa <- cbind(item_data, trt_bin)
   names(mydat_lcfa)[ncol(mydat_lcfa)] <- trt
 
-  if (is.null(model)) {
+  # Generate the complete LCFA syntax in the model generator itself.
+  # A supplied custom model overrides generated syntax, but diagnostics still
+  # reflect the selected threshold strategy in the prepared data.
+  mod_obj <- lcfa_model(
+    data = mydat_lcfa,
+    trt = trt,
+    pair_by = pair_by,
+    t1_suffix = t1_suffix,
+    t2_suffix = t2_suffix,
+    pair_map = pair_map,
+    auto_equalize = auto_equalize,
+    print_model = FALSE
+  )
+  model_lcfa <- if (is.null(model)) mod_obj$model else model
+  if (!is.null(model) && !auto_equalize) {
+    warning("A custom `model` overrides the generated unmatched-threshold syntax; ",
+            "verify its constraints before interpreting the MIC.", call. = FALSE)
+  }
 
-    mod_obj <- lcfa_model(
-      data = mydat_lcfa,
-      trt = trt,
-      pair_by = pair_by,
-      t1_suffix = t1_suffix,
-      t2_suffix = t2_suffix,
-      pair_map = pair_map,
-      print_model = FALSE
-    )
-
-    model_lcfa <- mod_obj$model
-
-  } else {
-
-    if (grepl("f1\\s*==\\s*-\\s*f2", model)) {
-      stop(
-        "The supplied model contains `f1 == -f2`. ",
-        "Please remove this constraint.",
-        call. = FALSE
-      )
+  # Apply exact substitutions to the selected model, then append extra syntax.
+  # Avoid regular expressions so lavaan symbols such as * and . are literal.
+  if (!is.null(replace_model)) {
+    valid <- is.character(replace_model) && length(replace_model) > 0L &&
+      !is.null(names(replace_model)) &&
+      !anyNA(replace_model) && !anyNA(names(replace_model)) &&
+      all(nzchar(names(replace_model))) &&
+      !anyDuplicated(names(replace_model))
+    if (!valid) {
+      stop("`replace_model` must be a nonempty named character vector with unique, nonempty keys and non-missing values.",
+           call. = FALSE)
     }
+    for (old in names(replace_model)) {
+      positions <- gregexpr(old, model_lcfa, fixed = TRUE)[[1L]]
+      occurrences <- if (positions[1L] == -1L) 0L else length(positions)
+      if (occurrences != 1L) {
+        stop("`replace_model` text must occur exactly once (found ",
+             occurrences, "): ", old, call. = FALSE)
+      }
+      model_lcfa <- sub(old, replace_model[[old]], model_lcfa, fixed = TRUE)
+    }
+  }
 
-    mod_obj <- lcfa_model(
-      data = mydat_lcfa,
-      trt = trt,
-      pair_by = pair_by,
-      t1_suffix = t1_suffix,
-      t2_suffix = t2_suffix,
-      pair_map = pair_map,
-      print_model = FALSE
-    )
+  if (!is.null(add_model)) {
+    if (!is.character(add_model) || length(add_model) != 1L ||
+        is.na(add_model) || !nzchar(trimws(add_model))) {
+      stop("`add_model` must be NULL or a nonempty character scalar of lavaan syntax.",
+           call. = FALSE)
+    }
+    model_lcfa <- paste(model_lcfa, add_model, sep = "\n")
+  }
 
-    model_lcfa <- model
+  # Validate the final model, including custom modifications.
+  if (!is.character(model_lcfa) || length(model_lcfa) != 1L ||
+      is.na(model_lcfa) || !nzchar(trimws(model_lcfa))) {
+    stop("The final lavaan model must be a nonempty character scalar.", call. = FALSE)
+  }
+  if (grepl("f1\\s*==\\s*-\\s*f2", model_lcfa)) {
+    stop("The final model contains `f1 == -f2`; remove this constraint.",
+         call. = FALSE)
   }
 
   if (isTRUE(print_model)) {
@@ -415,6 +485,17 @@ mic_lcfa <- function(
 
       j <- sample.int(nrow(mydat_lcfa), nrow(mydat_lcfa), replace = TRUE)
       mydat_boot <- mydat_lcfa[j, , drop = FALSE]
+
+      # The fixed lavaan syntax requires the original category structure.
+      # Reject resamples missing a category in any item or in the anchor.
+      if (!auto_equalize) {
+        ordered_vars <- c(mod_obj$t1_items, mod_obj$t2_items, trt)
+        preserved <- all(vapply(ordered_vars, function(nm) {
+          identical(sort(unique(mydat_boot[[nm]][!is.na(mydat_boot[[nm]])])),
+                    sort(unique(mydat_lcfa[[nm]][!is.na(mydat_lcfa[[nm]])])))
+        }, logical(1)))
+        if (!preserved) next
+      }
 
       boot_val <- tryCatch({
 
@@ -563,6 +644,7 @@ mic_lcfa <- function(
     MIC.ets.irt = MIC.ets.irt,
     MIC.ets.cfa = MIC.ets.cfa,
     score_method = score_method,
+    auto_equalize = auto_equalize,
     MIC_CI = MIC_CI,
     MIC_CI_irt = MIC_CI_irt,
     MIC_CI_cfa = MIC_CI_cfa,
@@ -572,6 +654,8 @@ mic_lcfa <- function(
   if (isTRUE(return_prepared)) {
     out$prepared_data <- mydat_lcfa
     out$equalize_levels <- eq
+    out$unconstrained_thresholds <- if (is.null(model) && is.null(replace_model) &&
+                                     is.null(add_model)) mod_obj$unconstrained_thresholds else NULL
     out$lcfa_model <- mod_obj
     out$model_lcfa <- model_lcfa
     out$fit_lcfa <- fit_lcfa
@@ -922,3 +1006,109 @@ mic_ets_cfa_closed <- function(
   as.numeric(ets_shifted - ets_baseline)
 }
 
+
+# Experimental helper for longitudinal ordinal CFA threshold syntax.
+# Matches observed cumulative boundaries across paired occasions.
+# This is a syntax-generation aid, not a validated identification strategy.
+#' Generate longitudinal thresholds for unequal response categories
+#'
+#' Preserve observed response codes at each occasion and label corresponding
+#' cumulative response boundaries equally. Return the lavaan threshold syntax
+#' and a diagnostic table listing only unconstrained thresholds.
+#'
+#' @param dat Data frame of paired numeric ordinal items.
+#' @param t1_items Character vector of baseline item column names.
+#' @param t2_items Character vector of follow-up item column names in matching order.
+#' @param threshold_prefix Prefix for lavaan threshold labels.
+#' @return List with `syntax` (character scalar), `unconstrained_thresholds`
+#'   (data frame), and `mapping` (full diagnostic data frame).
+#' @noRd
+#' @examples
+#' x <- data.frame(item1 = c(0, 1, 3, 0), item1.1 = c(0, 1, 2, 3))
+#' make_unmatched_thresholds(x, "item1", "item1.1")$unconstrained_thresholds
+make_unmatched_thresholds <- function(
+    dat,         # Paired item responses
+    t1_items,    # T1 item names
+    t2_items,    # T2 item names
+    threshold_prefix = "b" # Prefix used for lavaan threshold labels
+) {
+  # PURPOSE: Generate shared-boundary constraints while leaving unmatched thresholds free.
+  # BEHAVIOR: Share matching boundaries; combine identical item pairs.
+  # OUTPUT: Syntax and mappings, including unconstrained thresholds.
+  stopifnot(
+    is.character(threshold_prefix), length(threshold_prefix) == 1L,
+    !is.na(threshold_prefix), grepl("^[A-Za-z][A-Za-z0-9_.]*$", threshold_prefix),
+    is.data.frame(dat),
+    is.character(t1_items),
+    is.character(t2_items),
+    length(t1_items) == length(t2_items),
+    length(t1_items) > 0L,
+    !anyNA(c(t1_items, t2_items)),
+    !anyDuplicated(c(t1_items, t2_items)),
+    all(c(t1_items, t2_items) %in% names(dat))
+  )
+
+  lines <- character()
+  mapping <- vector("list", length(t1_items))
+
+  for (i in seq_along(t1_items)) {
+    x1 <- t1_items[i]
+    x2 <- t2_items[i]
+
+    if (!is.numeric(dat[[x1]]) || !is.numeric(dat[[x2]])) {
+      stop("Paired items must have numeric response codes: ", x1, " / ", x2,
+           call. = FALSE)
+    }
+
+    lev1 <- sort(unique(dat[[x1]][!is.na(dat[[x1]])]))
+    lev2 <- sort(unique(dat[[x2]][!is.na(dat[[x2]])]))
+    if (length(lev1) < 2L || length(lev2) < 2L) {
+      stop("Each item must have at least two observed categories: ", x1,
+           " / ", x2, call. = FALSE)
+    }
+
+    b1 <- lev1[-1L]
+    b2 <- lev2[-1L]
+    common <- intersect(b1, b2)
+
+    lab1 <- ifelse(b1 %in% common, paste0(threshold_prefix, i, "_", b1),
+                   paste0(threshold_prefix, i, "_t1_", b1))
+    lab2 <- ifelse(b2 %in% common, paste0(threshold_prefix, i, "_", b2),
+                   paste0(threshold_prefix, i, "_t2_", b2))
+
+    # Avoid invalid lavaan labels when numeric codes contain punctuation.
+    if (!all(grepl("^[A-Za-z][A-Za-z0-9_.]*$", c(lab1, lab2)))) {
+      stop("Response codes produce invalid lavaan labels; use integer category codes.",
+           call. = FALSE)
+    }
+
+    terms1 <- paste0(lab1, "*t", seq_along(b1))
+    terms2 <- paste0(lab2, "*t", seq_along(b2))
+    # Use compact syntax when both occasions have identical thresholds.
+    if (identical(lev1, lev2) && identical(lab1, lab2)) {
+      lines <- c(lines, paste0(
+        x1, " + ", x2, " | ", paste(terms1, collapse = " + ")
+      ))
+    } else {
+      lines <- c(lines,
+                 paste0(x1, " | ", paste(terms1, collapse = " + ")),
+                 paste0(x2, " | ", paste(terms2, collapse = " + ")))
+    }
+
+    mapping[[i]] <- rbind(
+      data.frame(item = i, time = "T1", variable = x1,
+                 boundary = b1, threshold = paste0("t", seq_along(b1)),
+                 label = lab1, constrained = b1 %in% common),
+      data.frame(item = i, time = "T2", variable = x2,
+                 boundary = b2, threshold = paste0("t", seq_along(b2)),
+                 label = lab2, constrained = b2 %in% common)
+    )
+  }
+
+  full_mapping <- do.call(rbind, mapping)
+  list(
+    syntax = paste(lines, collapse = "\n"),
+    unconstrained_thresholds = full_mapping[!full_mapping$constrained, , drop = FALSE],
+    mapping = full_mapping
+  )
+}

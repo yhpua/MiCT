@@ -1,619 +1,256 @@
 #' Generate lavaan syntax for longitudinal CFA MIC estimation
 #'
-#' `lcfa_model()` generates lavaan model syntax for estimating anchor-based minimal important change (MIC)
-#' using longitudinal confirmatory factor analysis.
+#' Construct longitudinal ordinal CFA syntax for paired PROM items and a
+#' binary transition anchor. When `auto_equalize = FALSE`, original response categories are retained
+#' and only shared observed cumulative boundaries are constrained equal.
+#' Identical paired categories are displayed using compact combined-item syntax.
+#' When `auto_equalize = TRUE`, matching paired categories are expected;
+#' category equalization is performed upstream by `mic_lcfa()`.
 #'
-#' The generated model is intended for ordinal PROM items and a binary
-#' transition rating item. Item thresholds are constrained equal across Time 1
-#' and Time 2 within each item pair. The number of thresholds is determined
-#' automatically from the observed response levels in the supplied data.
-#'
-#' Item pairs can be detected either by column position or by suffix patterns,
-#' using the same logic as `equalize_levels()`.
-#'
-#' The model defines:
-#'
-#' \preformatted{
-#' psb := (f1/f2) + 1
-#' b_param := thr.trt/f2
-#' }
-#'
-#' @param data A data frame containing paired Time 1 and Time 2 PROM items and
-#'   a transition rating variable.
-#' @param trt Character. Name of the transition rating variable.
-#' @param pair_by Pairing method. `"position"` assumes the first half of item
-#'   columns are Time 1 items and the second half are Time 2 items. `"suffix"`
-#'   detects item pairs using `t1_suffix` and `t2_suffix`.
-#' @param t1_suffix regex suffix identifying Time 1 items when
-#'   `pair_by = "suffix"`. Use `""` when Time 1 items have no suffix.
-#' @param t2_suffix regex suffix identifying Time 2 items when
-#'   `pair_by = "suffix"`.
-#' @param pair_map Optional data frame describing item pairs, typically from
-#'   `equalize_levels()$pair_map`. If supplied, it takes precedence over
-#'   `pair_by`, `t1_suffix`, and `t2_suffix`.
-#' @param factor_t1 Character. Name of the Time 1 latent factor.
-#' @param factor_t2 Character. Name of the Time 2 latent factor.
-#' @param loading_prefix Character. Prefix for equality-constrained item
-#'   loading labels.
-#' @param threshold_prefix Character. Prefix for equality-constrained item
-#'   threshold labels.
-#' @param trt_loading_t1 Character. Label for the transition rating loading
-#'   on the Time 1 factor.
-#' @param trt_loading_t2 Character. Label for the transition rating loading
-#'   on the Time 2 factor.
-#' @param trt_threshold_label Character. Label for the transition rating
-#'   threshold.
-#' @param psb_label Character. Name of the defined present-state-bias parameter.
-#' @param mic_label Character. Name of the defined MIC parameter on the latent
-#'   theta scale.
-#' @param correlated_errors Logical. If `TRUE`, add correlated residuals
-#'   between corresponding Time 1 and Time 2 items.
-#' @param threshold_invariance Logical. If `TRUE`, constrain thresholds equal
-#'   across Time 1 and Time 2 within each item pair.
-#' @param include_residual_variances_t2 Logical. If `TRUE`, frees residual
-#'   variances of Time 2 items using `item_t2 ~~ NA*item_t2`.
-#' @param include_factor_structure Logical. If `TRUE`, adds factor variances,
-#'   covariance, and latent means/intercepts sections.
-#' @param include_comments Logical. If `TRUE`, include section comments in the
-#'   generated lavaan syntax.
-#' @param print_model Logical. If `TRUE`, prints the generated lavaan syntax
-#'   for easy inspection.
-#'
-#' @return An object of class `lcfa_model`, invisibly. The generated lavaan
-#'   syntax can be accessed using `$model`.
+#' @param data Data frame containing paired numeric ordinal items and anchor.
+#' @param trt Name of the binary transition rating variable.
+#' @param pair_by Either `"position"` or `"suffix"` for item matching.
+#' @param t1_suffix,t2_suffix Regular expressions for item suffix matching.
+#' @param pair_map Optional pairing data frame with `t1_item` and `t2_item`.
+#' @param factor_t1,factor_t2 Latent factor names.
+#' @param loading_prefix Prefix for equal loading labels.
+#' @param threshold_prefix Prefix for threshold labels.
+#' @param trt_loading_t1,trt_loading_t2 Transition anchor loading labels.
+#' @param trt_threshold_label Label for transition anchor threshold.
+#' @param psb_label,mic_label Names of derived parameters.
+#' @param correlated_errors Include same-item residual correlations over time.
+#' @param auto_equalize Logical. `TRUE` (default) expects equalized item categories
+#'   and constrains all paired thresholds. `FALSE` retains original categories,
+#'   constrains shared cumulative boundaries, and leaves unmatched thresholds free.
+#' @param include_residual_variances_t2 Free follow-up item residual variances.
+#' @param include_factor_structure Include latent variances and means.
+#' @param include_comments Include descriptive lavaan section comments.
+#' @param print_model Print generated syntax.
+#' @return An `lcfa_model` object with `$model`, paired item names, category
+#'   summaries, and `$unconstrained_thresholds` when categories are not equalized.
 #' @examples
 #' set.seed(123)
-#' sim <- simdat(N = 100)
-#' dat <- sim$datw
-#'
-#' mod <- lcfa_model(
-#'   data = dat[, c(sim$item_names$t1_items,
-#'                  sim$item_names$t2_items,
-#'                  "trat")],
-#'   trt = "trat",
-#'   pair_by = "suffix",
-#'   t1_suffix = "\\.t1",
-#'   t2_suffix = "\\.t2",
-#'   print_model = FALSE
-#' )
-#'
+#' sim <- simdat(N = 500)
+#' dat <- sim$datw[, c(
+#'   paste0("item", 1:10, ".t1"),
+#'   paste0("item", 1:10, ".t2"),
+#'   "trat"
+#' )]
+#' mod <- lcfa_model(dat, trt = "trat", pair_by = "suffix",
+#'                   t1_suffix = "\\.t1", t2_suffix = "\\.t2", print_model = FALSE)
 #' mod$model
-#'
 #' @export
 lcfa_model <- function(
-    data,
-    trt,
-    pair_by = c("position", "suffix"),
-    t1_suffix = NULL,
-    t2_suffix = NULL,
-    pair_map = NULL,
-    factor_t1 = "F1",
-    factor_t2 = "F2",
-    loading_prefix = "a",
-    threshold_prefix = "b",
-    trt_loading_t1 = "f1",
-    trt_loading_t2 = "f2",
-    trt_threshold_label = "thr.trt",
-    psb_label = "psb",
-    mic_label = "b_param",
-    correlated_errors = TRUE,
-    threshold_invariance = TRUE,
-    include_residual_variances_t2 = TRUE,
-    include_factor_structure = TRUE,
-    include_comments = TRUE,
-    print_model = TRUE
+    data,                                # Paired items and transition anchor
+    trt,                                 # Transition rating column
+    pair_by = c("position", "suffix"),  # Pairing convention
+    t1_suffix = NULL,                    # Baseline suffix
+    t2_suffix = NULL,                    # Follow-up suffix
+    pair_map = NULL,                     # Optional explicit item pairing
+    factor_t1 = "F1",                    # Baseline latent factor
+    factor_t2 = "F2",                    # Follow-up latent factor
+    loading_prefix = "a",                # Loading label prefix
+    threshold_prefix = "b",              # Threshold label prefix
+    trt_loading_t1 = "f1",               # Anchor T1 loading label
+    trt_loading_t2 = "f2",               # Anchor T2 loading label
+    trt_threshold_label = "thr.trt",     # Anchor threshold label
+    psb_label = "psb",                   # Present-state bias label
+    mic_label = "b_param",               # Latent MIC label
+    correlated_errors = TRUE,            # Correlate repeated item errors
+    auto_equalize = TRUE,                   # Whether paired categories are equalized
+    include_residual_variances_t2 = TRUE, # Free follow-up residual variances
+    include_factor_structure = TRUE,     # Include factor variances and means
+    include_comments = TRUE,             # Label lavaan sections
+    print_model = TRUE                   # Display generated syntax
 ) {
+  # PURPOSE: Generate an identified longitudinal ordinal CFA model for MIC.
+  # BEHAVIOR: Unequal categories retain shared boundary constraints when
+  #           auto_equalize is FALSE; TRUE expects already equalized categories.
+  # OUTPUT: Model syntax and a table of unmatched thresholds.
+  # BEHAVIOR: Identical item pairs use compact combined-item syntax.
 
   pair_by <- match.arg(pair_by)
-
-  # ---------------------------------------------------------------------------
-  # Checks
-  # ---------------------------------------------------------------------------
-
-  if (!is.data.frame(data)) {
-    stop("`data` must be a data frame.", call. = FALSE)
+  if (!is.logical(auto_equalize) || length(auto_equalize) != 1L || is.na(auto_equalize)) {
+    stop("`auto_equalize` must be TRUE or FALSE.", call. = FALSE)
   }
-
-  if (!is.character(trt) || length(trt) != 1L || is.na(trt)) {
-    stop("`trt` must be a single character string.", call. = FALSE)
+  if (!is.data.frame(data) || !is.character(trt) || length(trt) != 1L ||
+      is.na(trt) || !trt %in% names(data)) {
+    stop("Supply a data frame and a valid transition rating column `trt`.", call. = FALSE)
   }
-
-  if (!trt %in% names(data)) {
-    stop("Transition rating variable `", trt, "` not found in `data`.", call. = FALSE)
-  }
-
   non_numeric <- names(data)[!vapply(data, is.numeric, logical(1))]
-
-  if (length(non_numeric) > 0L) {
-    stop(
-      "All variables used in the LCFA model must be numeric. Non-numeric variables: ",
-      paste(non_numeric, collapse = ", "),
-      call. = FALSE
-    )
+  if (length(non_numeric)) {
+    stop("All LCFA variables must be numeric: ", paste(non_numeric, collapse = ", "), call. = FALSE)
   }
-
-  # ---------------------------------------------------------------------------
-  # Helper: suffix regex
-  # ---------------------------------------------------------------------------
 
   suffix_pattern <- function(x) {
-
-    if (is.null(x)) {
-      return(NULL)
-    }
-
-    if (identical(x, "")) {
-      return("")
-    }
-
-    if (grepl("\\$$", x)) {
-      x
-    } else {
-      paste0(x, "$")
-    }
+    if (is.null(x) || identical(x, "")) return(x)
+    if (grepl("\\$$", x)) x else paste0(x, "$")
   }
-
-  # ---------------------------------------------------------------------------
-  # Identify paired items
-  # ---------------------------------------------------------------------------
-
+  # Identify item pairs without altering their responses.
   if (!is.null(pair_map)) {
-
-    required_cols <- c("t1_item", "t2_item")
-    missing_cols <- setdiff(required_cols, names(pair_map))
-
-    if (length(missing_cols) > 0L) {
-      stop(
-        "`pair_map` must contain columns: ",
-        paste(required_cols, collapse = ", "),
-        call. = FALSE
-      )
+    if (!is.data.frame(pair_map) || !all(c("t1_item", "t2_item") %in% names(pair_map))) {
+      stop("`pair_map` must contain `t1_item` and `t2_item`.", call. = FALSE)
     }
-
+    pair_map_out <- pair_map
     t1_items <- pair_map$t1_item
     t2_items <- pair_map$t2_item
-
-    missing_items <- setdiff(c(t1_items, t2_items), names(data))
-
-    if (length(missing_items) > 0L) {
-      stop(
-        "Items in `pair_map` not found in `data`: ",
-        paste(missing_items, collapse = ", "),
-        call. = FALSE
-      )
-    }
-
-    pair_map_out <- pair_map
-
   } else if (pair_by == "position") {
-
     item_names <- setdiff(names(data), trt)
-
-    if (length(item_names) %% 2L != 0L) {
-      stop(
-        "When `pair_by = 'position'`, the item columns must contain an even ",
-        "number of variables: Time 1 items followed by Time 2 items.",
-        call. = FALSE
-      )
-    }
-
-    nitems <- length(item_names) / 2L
-
-    t1_items <- item_names[seq_len(nitems)]
-    t2_items <- item_names[nitems + seq_len(nitems)]
-
-    pair_map_out <- data.frame(
-      item_id = seq_len(nitems),
-      base_name = t1_items,
-      t1_item = t1_items,
-      t2_item = t2_items,
-      stringsAsFactors = FALSE
-    )
-
+    if (length(item_names) %% 2L != 0L) stop("Item columns must be paired T1 then T2.", call. = FALSE)
+    n <- length(item_names) / 2L
+    t1_items <- item_names[seq_len(n)]
+    t2_items <- item_names[n + seq_len(n)]
+    pair_map_out <- data.frame(item_id = seq_len(n), base_name = t1_items,
+                               t1_item = t1_items, t2_item = t2_items)
   } else {
-
     if (is.null(t1_suffix) || is.null(t2_suffix)) {
-      stop(
-        "`t1_suffix` and `t2_suffix` must be supplied when `pair_by = 'suffix'`.",
-        call. = FALSE
-      )
+      stop("Supply `t1_suffix` and `t2_suffix` when pairing by suffix.", call. = FALSE)
     }
-
     t1_pat <- suffix_pattern(t1_suffix)
     t2_pat <- suffix_pattern(t2_suffix)
-
     nm <- setdiff(names(data), trt)
-
     if (identical(t1_pat, "")) {
-
-      # Example:
-      # Time 1: item1
-      # Time 2: item1.1
-
-      t2_items <- nm[grepl(t2_pat, nm)]
-      t2_base <- sub(t2_pat, "", t2_items)
-
-      if (length(t2_items) == 0L) {
-        stop("No Time 2 items found using `t2_suffix`.", call. = FALSE)
-      }
-
-      t1_items <- setdiff(nm, t2_items)
-
-      if (length(t1_items) == 0L) {
-        stop("No Time 1 items found.", call. = FALSE)
-      }
-
-      missing_t2 <- setdiff(t1_items, t2_base)
-
-      if (length(missing_t2) > 0L) {
-        stop(
-          "Time 2 items missing for Time 1 base names: ",
-          paste(missing_t2, collapse = ", "),
-          call. = FALSE
-        )
-      }
-
-      missing_t1 <- setdiff(t2_base, t1_items)
-
-      if (length(missing_t1) > 0L) {
-        stop(
-          "Time 1 items missing for Time 2 base names: ",
-          paste(missing_t1, collapse = ", "),
-          call. = FALSE
-        )
-      }
-
-      t2_items_ordered <- t2_items[match(t1_items, t2_base)]
-
-      pair_map_out <- data.frame(
-        item_id = seq_along(t1_items),
-        base_name = t1_items,
-        t1_item = t1_items,
-        t2_item = t2_items_ordered,
-        stringsAsFactors = FALSE
-      )
-
+      t2 <- nm[grepl(t2_pat, nm)]
+      base2 <- sub(t2_pat, "", t2)
+      t1 <- setdiff(nm, t2)
+      base1 <- t1
     } else {
-
-      # Example:
-      # Time 1: item.t1
-      # Time 2: item.t2
-
-      t1_items <- nm[grepl(t1_pat, nm)]
-      t2_items <- nm[grepl(t2_pat, nm)]
-
-      if (length(t1_items) == 0L) {
-        stop("No Time 1 items found using `t1_suffix`.", call. = FALSE)
-      }
-
-      if (length(t2_items) == 0L) {
-        stop("No Time 2 items found using `t2_suffix`.", call. = FALSE)
-      }
-
-      t1_base <- sub(t1_pat, "", t1_items)
-      t2_base <- sub(t2_pat, "", t2_items)
-
-      if (anyDuplicated(t1_base)) {
-        stop("Duplicate Time 1 base names detected.", call. = FALSE)
-      }
-
-      if (anyDuplicated(t2_base)) {
-        stop("Duplicate Time 2 base names detected.", call. = FALSE)
-      }
-
-      missing_t2 <- setdiff(t1_base, t2_base)
-
-      if (length(missing_t2) > 0L) {
-        stop(
-          "Time 2 items missing for Time 1 base names: ",
-          paste(missing_t2, collapse = ", "),
-          call. = FALSE
-        )
-      }
-
-      missing_t1 <- setdiff(t2_base, t1_base)
-
-      if (length(missing_t1) > 0L) {
-        stop(
-          "Time 1 items missing for Time 2 base names: ",
-          paste(missing_t1, collapse = ", "),
-          call. = FALSE
-        )
-      }
-
-      t2_items_ordered <- t2_items[match(t1_base, t2_base)]
-
-      pair_map_out <- data.frame(
-        item_id = seq_along(t1_items),
-        base_name = t1_base,
-        t1_item = t1_items,
-        t2_item = t2_items_ordered,
-        stringsAsFactors = FALSE
-      )
+      t1 <- nm[grepl(t1_pat, nm)]
+      t2 <- nm[grepl(t2_pat, nm)]
+      base1 <- sub(t1_pat, "", t1)
+      base2 <- sub(t2_pat, "", t2)
     }
-
-    t1_items <- pair_map_out$t1_item
-    t2_items <- pair_map_out$t2_item
+    if (!length(t1) || !length(t2) || anyDuplicated(base1) ||
+        anyDuplicated(base2) || !setequal(base1, base2)) {
+      stop("Suffix matching must identify unique, complete T1/T2 item pairs.", call. = FALSE)
+    }
+    t1_items <- t1
+    t2_items <- t2[match(base1, base2)]
+    pair_map_out <- data.frame(item_id = seq_along(t1), base_name = base1,
+                               t1_item = t1_items, t2_item = t2_items)
   }
-
   nitems <- length(t1_items)
-
-  if (nitems < 1L) {
-    stop("No paired items were identified.", call. = FALSE)
+  if (!nitems || length(t2_items) != nitems ||
+      anyDuplicated(c(t1_items, t2_items)) ||
+      !all(c(t1_items, t2_items) %in% names(data))) {
+    stop("Invalid or missing paired item names.", call. = FALSE)
   }
+  if (!"base_name" %in% names(pair_map_out)) pair_map_out$base_name <- t1_items
+  section <- function(title) if (isTRUE(include_comments)) paste0("\n# ", title, "\n") else "\n"
+  present <- function(x) sort(unique(x[!is.na(x)]))
 
-  if (length(t2_items) != nitems) {
-    stop("Unequal number of Time 1 and Time 2 items.", call. = FALSE)
-  }
-
-  # ---------------------------------------------------------------------------
-  # Helper functions
-  # ---------------------------------------------------------------------------
-
-  section <- function(title) {
-    if (isTRUE(include_comments)) {
-      paste0("\n# ", title, "\n")
-    } else {
-      "\n"
-    }
-  }
-
-  present <- function(x) {
-    sort(unique(x[!is.na(x)]))
-  }
-
-  make_threshold_terms <- function(prefix, item_index, n_thresholds) {
-    labels <- paste0(prefix, item_index, "_", seq_len(n_thresholds))
-    paste0(labels, "*t", seq_len(n_thresholds))
-  }
-
-  # ---------------------------------------------------------------------------
-  # Validate paired item levels and determine number of thresholds
-  # ---------------------------------------------------------------------------
-
+  # Determine category counts separately for each occasion.
   n_thresholds <- integer(nitems)
   item_levels <- vector("list", nitems)
   level_summary <- vector("list", nitems)
-  unequal_level_pairs <- character(0L)
-
+  unequal <- character()
   names(item_levels) <- t1_items
-
   for (i in seq_len(nitems)) {
-
-    lev_t1 <- present(data[[t1_items[i]]])
-    lev_t2 <- present(data[[t2_items[i]]])
-
-    if (length(lev_t1) < 2L || length(lev_t2) < 2L) {
-      stop(
-        "Item pair `", t1_items[i], "` / `", t2_items[i],
-        "` must each have at least two observed levels.",
-        call. = FALSE
-      )
+    lev1 <- present(data[[t1_items[i]]])
+    lev2 <- present(data[[t2_items[i]]])
+    if (length(lev1) < 2L || length(lev2) < 2L) {
+      stop("Each item pair must have at least two observed categories: ", t1_items[i], call. = FALSE)
     }
-
-    if (!identical(lev_t1, lev_t2)) {
-      unequal_level_pairs <- c(
-        unequal_level_pairs,
-        paste0("`", t1_items[i], "` / `", t2_items[i], "`")
-      )
-    }
-
-    lev_union <- sort(unique(c(lev_t1, lev_t2)))
-
+    if (!identical(lev1, lev2)) unequal <- c(unequal, t1_items[i])
+    lev_union <- sort(unique(c(lev1, lev2)))
     item_levels[[i]] <- lev_union
     n_thresholds[i] <- length(lev_union) - 1L
-
     level_summary[[i]] <- data.frame(
-      item_pair = i,
-      base_name = pair_map_out$base_name[i],
-      t1_item = t1_items[i],
-      t2_item = t2_items[i],
-      n_levels_t1 = length(lev_t1),
-      n_levels_t2 = length(lev_t2),
+      item_pair = i, base_name = pair_map_out$base_name[i],
+      t1_item = t1_items[i], t2_item = t2_items[i],
+      n_levels_t1 = length(lev1), n_levels_t2 = length(lev2),
       n_levels_union = length(lev_union),
-      levels_t1 = paste(lev_t1, collapse = ", "),
-      levels_t2 = paste(lev_t2, collapse = ", "),
+      levels_t1 = paste(lev1, collapse = ", "),
+      levels_t2 = paste(lev2, collapse = ", "),
       levels_union = paste(lev_union, collapse = ", "),
-      stringsAsFactors = FALSE
-    )
+      stringsAsFactors = FALSE)
   }
-
-  if (length(unequal_level_pairs) > 0L) {
-    warning(
-      "Item pairs without same observed values: ",
-      paste(unequal_level_pairs, collapse = ", "),
-      ". Consider running `equalize_levels()` before `lcfa_model()`.",
-      call. = FALSE
-    )
+  if (length(unequal) > 0L && isTRUE(auto_equalize)) {
+    stop("Full threshold invariance requires matching paired response categories. ",
+         "Use auto_equalize = FALSE to retain unequal categories, ",
+         "or supply already equalized data for 'full'.", call. = FALSE)
   }
-
   level_summary <- do.call(rbind, level_summary)
-
-  trt_levels <- present(data[[trt]])
-
-  if (length(trt_levels) != 2L) {
-    stop(
-      "Transition rating variable `", trt,
-      "` must have exactly two observed levels in the model data. ",
-      "Dichotomize it before calling `lcfa_model()`.",
-      call. = FALSE
-    )
+  if (length(present(data[[trt]])) != 2L) {
+    stop("Transition rating must have exactly two observed categories.", call. = FALSE)
   }
-
-  # ---------------------------------------------------------------------------
-  # Factors
-  # ---------------------------------------------------------------------------
 
   loading_labels <- paste0(loading_prefix, seq_len(nitems))
-
-  f1_terms <- paste0(loading_labels, "*", t1_items)
-  f2_terms <- paste0(loading_labels, "*", t2_items)
-
   factor_block <- paste0(
-    section("Factors"),
-    factor_t1, " =~ ",
-    paste(c(f1_terms, paste0(trt_loading_t1, "*", trt)), collapse = " + "),
-    "\n",
+    section("Factors"), factor_t1, " =~ ",
+    paste(c(paste0(loading_labels, "*", t1_items), paste0(trt_loading_t1, "*", trt)), collapse = " + "), "\n",
     factor_t2, " =~ ",
-    paste(c(f2_terms, paste0(trt_loading_t2, "*", trt)), collapse = " + "),
-    "\n"
-  )
+    paste(c(paste0(loading_labels, "*", t2_items), paste0(trt_loading_t2, "*", trt)), collapse = " + "), "\n")
+  error_block <- if (isTRUE(correlated_errors)) {
+    paste0(section("Correlated errors over time"), paste0(t1_items, " ~~ ", t2_items, collapse = "\n"), "\n")
+  } else ""
 
-  # ---------------------------------------------------------------------------
-  # Correlated errors over time
-  # ---------------------------------------------------------------------------
-
-  if (isTRUE(correlated_errors)) {
-
-    error_block <- paste0(
-      section("Correlated errors over time"),
-      paste0(t1_items, " ~~ ", t2_items, collapse = "\n"),
-      "\n"
-    )
-
+  # Generate thresholds directly, never by editing a rendered model string.
+  partial <- NULL
+  if (!auto_equalize) {
+    partial <- make_unmatched_thresholds(data, t1_items, t2_items,
+                                      threshold_prefix = threshold_prefix)
+    item_thresholds <- partial$syntax
   } else {
-    error_block <- ""
-  }
-
-  # ---------------------------------------------------------------------------
-  # Thresholds
-  # ---------------------------------------------------------------------------
-
-  threshold_lines <- character(nitems)
-
-  for (i in seq_len(nitems)) {
-
-    threshold_terms <- make_threshold_terms(
-      prefix = threshold_prefix,
-      item_index = i,
-      n_thresholds = n_thresholds[i]
-    )
-
-    if (isTRUE(threshold_invariance)) {
-
-      threshold_lines[i] <- paste0(
-        t1_items[i], " + ", t2_items[i], " | ",
-        paste(threshold_terms, collapse = " + ")
-      )
-
-    } else {
-
-      threshold_terms_t1 <- paste0(
-        threshold_prefix, i, "_t1_", seq_len(n_thresholds[i]),
-        "*t", seq_len(n_thresholds[i])
-      )
-
-      threshold_terms_t2 <- paste0(
-        threshold_prefix, i, "_t2_", seq_len(n_thresholds[i]),
-        "*t", seq_len(n_thresholds[i])
-      )
-
-      threshold_lines[i] <- paste0(
-        t1_items[i], " | ", paste(threshold_terms_t1, collapse = " + "),
-        "\n",
-        t2_items[i], " | ", paste(threshold_terms_t2, collapse = " + ")
-      )
+    threshold_lines <- character(nitems)
+    for (i in seq_len(nitems)) {
+      if (auto_equalize) {
+        terms <- paste0(threshold_prefix, i, "_", seq_len(n_thresholds[i]),
+                        "*t", seq_len(n_thresholds[i]))
+        threshold_lines[i] <- paste0(t1_items[i], " + ", t2_items[i], " | ",
+                                     paste(terms, collapse = " + "))
+      } else {
+        terms1 <- paste0(threshold_prefix, i, "_t1_", seq_len(n_thresholds[i]),
+                         "*t", seq_len(n_thresholds[i]))
+        terms2 <- paste0(threshold_prefix, i, "_t2_", seq_len(n_thresholds[i]),
+                         "*t", seq_len(n_thresholds[i]))
+        threshold_lines[i] <- paste0(t1_items[i], " | ", paste(terms1, collapse = " + "),
+                                     "\n", t2_items[i], " | ", paste(terms2, collapse = " + "))
+      }
     }
+    item_thresholds <- paste(threshold_lines, collapse = "\n")
   }
+  threshold_block <- paste0(section("Thresholds"), item_thresholds, "\n",
+                            trt, " | ", trt_threshold_label, "*t1\n")
 
-  threshold_block <- paste0(
-    section("Thresholds"),
-    paste(threshold_lines, collapse = "\n"),
-    "\n",
-    trt, " | ", trt_threshold_label, "*t1\n"
-  )
-
-  # ---------------------------------------------------------------------------
-  # Variances / covariances
-  # ---------------------------------------------------------------------------
-
+  variance_block <- ""
+  mean_block <- ""
   if (isTRUE(include_factor_structure)) {
-
-    variance_lines <- c(
-      paste0(factor_t1, " ~~ 1*", factor_t1),
-      paste0(factor_t2, " ~~ NA*", factor_t2),
-      paste0(factor_t1, " ~~ NA*", factor_t2)
-    )
-
+    variance_lines <- c(paste0(factor_t1, " ~~ 1*", factor_t1),
+                        paste0(factor_t2, " ~~ NA*", factor_t2),
+                        paste0(factor_t1, " ~~ NA*", factor_t2))
     if (isTRUE(include_residual_variances_t2)) {
-      variance_lines <- c(
-        variance_lines,
-        paste0(t2_items, " ~~ NA*", t2_items)
-      )
+      variance_lines <- c(variance_lines, paste0(t2_items, " ~~ NA*", t2_items))
     }
-
-    variance_block <- paste0(
-      section("Variances/covariances"),
-      paste(variance_lines, collapse = "\n"),
-      "\n"
-    )
-
-    mean_block <- paste0(
-      section("Means/intercepts"),
-      factor_t1, " ~ 0*1\n",
-      factor_t2, " ~ NA*1\n"
-    )
-
-  } else {
-
-    variance_block <- ""
-    mean_block <- ""
+    variance_block <- paste0(section("Variances/covariances"), paste(variance_lines, collapse = "\n"), "\n")
+    mean_block <- paste0(section("Means/intercepts"), factor_t1, " ~ 0*1\n",
+                         factor_t2, " ~ NA*1\n")
   }
-
-  # ---------------------------------------------------------------------------
-  # Derived parameters
-  # ---------------------------------------------------------------------------
-
-  derived_block <- paste0(
-    section("Derived parameters"),
-    psb_label, " := (", trt_loading_t1, "/", trt_loading_t2, ") + 1\n",
-    mic_label, " := ", trt_threshold_label, "/", trt_loading_t2, "\n"
-  )
-
-  # ---------------------------------------------------------------------------
-  # Assemble model
-  # ---------------------------------------------------------------------------
-
-  model_out <- paste0(
-    factor_block,
-    error_block,
-    threshold_block,
-    variance_block,
-    mean_block,
-    derived_block
-  )
-
-  out <- list(
-    model = model_out,
-    t1_items = t1_items,
-    t2_items = t2_items,
-    trt = trt,
-    pair_map = pair_map_out,
-    item_levels = item_levels,
-    n_thresholds = n_thresholds,
-    level_summary = level_summary
-  )
-
+  derived_block <- paste0(section("Derived parameters"), psb_label, " := (",
+                          trt_loading_t1, "/", trt_loading_t2, ") + 1\n",
+                          mic_label, " := ", trt_threshold_label, "/", trt_loading_t2, "\n")
+  out <- list(model = paste0(factor_block, error_block, threshold_block,
+                             variance_block, mean_block, derived_block),
+              t1_items = t1_items, t2_items = t2_items, trt = trt,
+              pair_map = pair_map_out, item_levels = item_levels,
+              n_thresholds = n_thresholds, level_summary = level_summary,
+              unconstrained_thresholds = if (is.null(partial)) NULL else partial$unconstrained_thresholds,
+              threshold_mapping = if (is.null(partial)) NULL else partial$mapping,
+              auto_equalize = auto_equalize)
   class(out) <- "lcfa_model"
-
-  if (isTRUE(print_model)) {
-    print(out)
-  }
-
+  if (isTRUE(print_model)) print(out)
   invisible(out)
 }
 
-
-
-
-
+#' Print a longitudinal CFA model
+#' @param x A fitted `lcfa_model` specification object.
+#' @param ... Unused.
+#' @return Invisibly returns `x`.
 #' @export
 print.lcfa_model <- function(x, ...) {
-
+  # PURPOSE: Display the generated longitudinal lavaan model syntax.
   cat("\n================ LCFA LAVAAN MODEL =================\n\n")
   cat(x$model)
   cat("\n====================================================\n")
-
   invisible(x)
 }
-
