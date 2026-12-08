@@ -138,13 +138,13 @@ sim <- simdat(N = 500, add_change = TRUE)
 dat <- sim$datw
 
 # Create a toy single-item measure from several items
-dat$sim_t1 <- rowSums(dat[, paste0("item", 1:8), drop = FALSE])
-dat$sim_t2 <- rowSums(dat[, paste0("item", 1:8, ".1"), drop = FALSE])
+dat$sim_t1 <- rowSums(dat[, paste0("item", 1:8, ".t1"), drop = FALSE])
+dat$sim_t2 <- rowSums(dat[, paste0("item", 1:8, ".t2"), drop = FALSE])
 
 out <- sim_mic_lcfa(
   mydata = dat,
   sim = c("sim_t1", "sim_t2"),
-  aux = c("item9", "item9.1"),
+  aux = c("item9.t1", "item9.t2"),
   trt = "trat",
   sim_discretize = "auto",
   sim_levels = 10,
