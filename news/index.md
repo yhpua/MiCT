@@ -47,4 +47,7 @@ the package rename and major methodological updates.
 - Added
   [`sim_mic_lcfa()`](https://yhpua.github.io/MiCT/reference/sim_mic_lcfa.md)
   for LCFA-based MIC estimation for single-item measures.
-- Updated documentation, examples, and tests.
+- Added
+  [`mic_iapm()`](https://yhpua.github.io/MiCT/reference/mic_iapm.md) for
+  predictive modeling-based MIC and threshold estimation for all
+  measures.
