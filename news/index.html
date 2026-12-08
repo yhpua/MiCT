@@ -34,10 +34,9 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.0" id="changes-in-version-210-8-dec-2026">Changes in version 2.1.0 (8 Dec 2026)<a class="anchor" aria-label="anchor" href="#changes-in-version-210-8-dec-2026"></a></h2>
 <ul><li>
-<code><a href="../reference/simdat.html">simdat()</a></code> now names simulated item responses with <code>.t1</code> and <code>.t2</code> suffixes by default; <code>item_suffix = c("", ".1")</code> restores the former naming convention.</li>
-<li>Added <code><a href="../reference/mim_dimen.html">mim_dimen()</a></code> for cross-sectional and separate T1/T2 ordinal CFA, with optional user-specified bifactor models and ECV, omega hierarchical, and PUC diagnostics.</li>
-<li>Updated simulation-based examples to use the new suffixes; the item-pairing APIs continue to support legacy datasets.</li>
-<li>Updated <code><a href="../reference/mic_lcfa.html">mic_lcfa()</a></code> and <code><a href="../reference/lcfa_model.html">lcfa_model()</a></code> response-category handling. With <code>auto_equalize = TRUE</code> (default), paired item categories are equalized before fitting; with <code>FALSE</code>, original categories are retained, shared cumulative thresholds are constrained equal, and unmatched thresholds are left unconstrained.</li>
+<code><a href="../reference/simdat.html">simdat()</a></code> now names simulated item responses with <code>.t1</code> and <code>.t2</code> suffixes by default.</li>
+<li>Added <code><a href="../reference/mim_dimen.html">mim_dimen()</a></code> for cross-sectional and separate T1/T2 CFA, with optional user-specified bifactor models and ECV, omega hierarchical, and PUC diagnostics.</li>
+<li>Updated <code><a href="../reference/mic_lcfa.html">mic_lcfa()</a></code> and <code><a href="../reference/lcfa_model.html">lcfa_model()</a></code> response-category handling. With <code>auto_equalize = TRUE</code> (default), item categories are collapsed so that the same items have the same response categories. With <code>auto_equalize =</code>FALSE`, original item categories are retained, shared thresholds are constrained equal and unmatched thresholds are left unconstrained.</li>
 <li>Added <code>add_model</code> and <code>replace_model</code> arguments to <code><a href="../reference/mic_lcfa.html">mic_lcfa()</a></code> for appending or replacing lavaan model syntax.</li>
 </ul></div>
     <div class="section level2">
@@ -48,12 +47,10 @@
 </div>
 <div class="section level3">
 <h3 id="major-changes-2-0-0">Major changes<a class="anchor" aria-label="anchor" href="#major-changes-2-0-0"></a></h3>
-<ul><li>Added <code><a href="../reference/sim_threshold.html">sim_threshold()</a></code> for LCFA-based threshold estimation for single-item measures.</li>
+<ul><li>Added <code><a href="../reference/mic_lcfa.html">mic_lcfa()</a></code> for LCFA-based MIC estimation for multi-item questionnaires (with CFA/probit expected-score estimation)</li>
+<li>Added <code><a href="../reference/sim_threshold.html">sim_threshold()</a></code> for LCFA-based threshold estimation for single-item measures.</li>
 <li>Added <code><a href="../reference/mim_threshold.html">mim_threshold()</a></code> for LCFA-based threshold estimation for multi-item questionnaires.</li>
 <li>Added <code><a href="../reference/sim_mic_lcfa.html">sim_mic_lcfa()</a></code> for LCFA-based MIC estimation for single-item measures.</li>
-<li>Updated <code><a href="../reference/mic_lcfa.html">mic_lcfa()</a></code> with CFA/probit expected-score mapping<br></li>
-<li>Added <code><a href="../reference/equalize_levels.html">equalize_levels()</a></code>, <code><a href="../reference/var_discretize.html">var_discretize()</a></code> and <code><a href="../reference/lcfa_model.html">lcfa_model()</a></code><br></li>
-<li>Renamed <code><a href="../reference/simdat.html">simdat()</a></code> output <code>empirical_rel_trt</code> to <code>observed_rel_trt</code>.</li>
 <li>Updated documentation, examples, and tests.</li>
 </ul></div>
 </div>
