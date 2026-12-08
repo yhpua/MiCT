@@ -17,4 +17,4 @@ methodological updates.
 * Added `sim_threshold()` for LCFA-based threshold estimation for single-item measures.
 * Added `mim_threshold()` for LCFA-based threshold estimation for multi-item questionnaires.
 * Added `sim_mic_lcfa()` for LCFA-based MIC estimation for single-item measures.
-* Updated documentation, examples, and tests.
+* Added `mic_iapm()` for predictive modeling-based MIC and threshold estimation for all measures.
