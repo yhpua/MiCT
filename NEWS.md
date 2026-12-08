@@ -1,19 +1,19 @@
-# MiCT development updates
+## Changes in version 2.1.0 (8 Dec 2026)
 
 * `simdat()` now names simulated item responses with `.t1` and `.t2` suffixes by default; `item_suffix = c("", ".1")` restores the former naming convention.
 * Added `mim_dimen()` for cross-sectional and separate T1/T2 ordinal CFA, with optional user-specified bifactor models and ECV, omega hierarchical, and PUC diagnostics.
 * Updated simulation-based examples to use the new suffixes; the item-pairing APIs continue to support legacy datasets.
 
-# MiCT 2.0.0
+## Changes in version 2.0.0 (9 Aug 2026)
 
-## Package history  
+### Package history  
 
 `MiCT` is the renamed and substantially extended successor to the original
 `MIC` package created by Iris Eekhout. Version 2.0.0 reflects the package rename and major
 methodological updates.
 
 
-## Major changes
+### Major changes
 
 * Added `sim_threshold()` for LCFA-based threshold estimation for single-item measures.
 * Added `mim_threshold()` for LCFA-based threshold estimation for multi-item questionnaires.
