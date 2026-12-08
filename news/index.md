@@ -13,6 +13,16 @@
   diagnostics.
 - Updated simulation-based examples to use the new suffixes; the
   item-pairing APIs continue to support legacy datasets.
+- Updated
+  [`mic_lcfa()`](https://yhpua.github.io/MiCT/reference/mic_lcfa.md) and
+  [`lcfa_model()`](https://yhpua.github.io/MiCT/reference/lcfa_model.md)
+  response-category handling. With `auto_equalize = TRUE` (default),
+  paired item categories are equalized before fitting; with `FALSE`,
+  original categories are retained, shared cumulative thresholds are
+  constrained equal, and unmatched thresholds are left unconstrained.
+- Added `add_model` and `replace_model` arguments to
+  [`mic_lcfa()`](https://yhpua.github.io/MiCT/reference/mic_lcfa.md) for
+  appending or replacing lavaan model syntax.
 
 ## Changes in version 2.0.0 (9 Aug 2026)
 
