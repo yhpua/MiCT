@@ -1,24 +1,24 @@
-/* MiCT navbar compatibility layer for standalone Quarto pages.
-   Loaded after Quarto/pkgdown styles; affects only the pkgdown navigation. */
+/* Standalone Quarto tutorial: navbar alignment matching the pkgdown site.
+   This stylesheet is scoped to the injected navbar only. */
 nav[data-mict-pkgdown-nav="true"] {
   position: fixed !important;
   inset: 0 0 auto 0 !important;
   width: 100% !important;
-  min-height: 56px;
-  z-index: 2000 !important;
+  z-index: 1030 !important;
   background: #f8f9fa !important;
   border-bottom: 1px solid #e5e7eb;
   padding: 0 !important;
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
 nav[data-mict-pkgdown-nav="true"] > .container {
-  width: 100% !important;
-  max-width: 1320px !important;
-  margin: 0 auto !important;
-  padding: 8px 18px !important;
   display: flex !important;
   align-items: center !important;
-  gap: 10px;
+  width: 90% !important;
+  max-width: 1460px !important;
+  min-height: 56px;
+  margin: 0 auto !important;
+  padding: 0 12px !important;
+  gap: 0;
 }
 nav[data-mict-pkgdown-nav="true"] a {
   color: #495057 !important;
@@ -29,45 +29,90 @@ nav[data-mict-pkgdown-nav="true"] .navbar-brand {
   color: #212529 !important;
   font-size: 20px !important;
   font-weight: 400 !important;
+  padding: 8px 0 !important;
+  margin-right: 8px !important;
   white-space: nowrap;
 }
-nav[data-mict-pkgdown-nav="true"] .nav-text { font-size: 12px; white-space: nowrap; }
+nav[data-mict-pkgdown-nav="true"] .nav-text {
+  color: #6c757d !important;
+  font-size: 12px !important;
+  margin-right: 12px !important;
+  white-space: nowrap;
+}
 nav[data-mict-pkgdown-nav="true"] .navbar-collapse {
+  display: flex !important;
   flex: 1 1 auto !important;
   align-items: center !important;
   min-width: 0;
+  margin-left: 0 !important;
 }
 nav[data-mict-pkgdown-nav="true"] .navbar-nav {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 2px;
-  list-style: none !important;
+  gap: 0;
+  margin: 0 !important;
   padding: 0 !important;
-  margin-bottom: 0 !important;
+  list-style: none !important;
 }
-nav[data-mict-pkgdown-nav="true"] .navbar-nav.me-auto { margin-right: auto !important; }
+nav[data-mict-pkgdown-nav="true"] .navbar-nav.me-auto {
+  margin-right: auto !important;
+}
+nav[data-mict-pkgdown-nav="true"] .navbar-nav:not(.me-auto) {
+  margin-left: auto !important;
+}
+nav[data-mict-pkgdown-nav="true"] .nav-item {
+  list-style: none !important;
+  margin: 0 !important;
+}
 nav[data-mict-pkgdown-nav="true"] .nav-link {
   display: block !important;
   padding: 8px 10px !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
   white-space: nowrap;
 }
-nav[data-mict-pkgdown-nav="true"] .navbar-nav:not(.me-auto) { margin-left: auto !important; }
+nav[data-mict-pkgdown-nav="true"] form { margin: 0 !important; }
 nav[data-mict-pkgdown-nav="true"] input.form-control {
-  width: 175px !important;
+  width: 210px !important;
   max-width: 100%;
-  font-size: 14px !important;
-  padding: 7px 11px !important;
+  height: 40px;
+  font-size: 15px !important;
+  padding: 7px 12px !important;
   border: 1px solid #dee2e6 !important;
-  border-radius: 5px !important;
+  border-radius: 6px !important;
   background: white !important;
 }
-nav[data-mict-pkgdown-nav="true"] .navbar-toggler { display: none; }
-@media (max-width: 767px) {
-  nav[data-mict-pkgdown-nav="true"] > .container { flex-wrap: wrap; }
-  nav[data-mict-pkgdown-nav="true"] .navbar-collapse { width: 100%; flex-basis: 100%; }
-  nav[data-mict-pkgdown-nav="true"] .navbar-nav { flex-wrap: wrap; }
-  nav[data-mict-pkgdown-nav="true"] input.form-control { width: 135px !important; }
-  body { padding-top: 105px !important; }
+nav[data-mict-pkgdown-nav="true"] .fa-github { font-size: 20px !important; }
+/* Preserve Bootstrap's actual responsive collapse breakpoint (lg = 992px). */
+@media (min-width: 992px) {
+  nav[data-mict-pkgdown-nav="true"] .navbar-toggler { display: none !important; }
+}
+@media (max-width: 991.98px) {
+  nav[data-mict-pkgdown-nav="true"] > .container {
+    width: 100% !important;
+    padding: 8px 16px !important;
+    flex-wrap: wrap !important;
+  }
+  nav[data-mict-pkgdown-nav="true"] .navbar-toggler {
+    display: block !important;
+    margin-left: auto !important;
+  }
+  nav[data-mict-pkgdown-nav="true"] .navbar-collapse:not(.show) {
+    display: none !important;
+  }
+  nav[data-mict-pkgdown-nav="true"] .navbar-collapse.show {
+    display: flex !important;
+    flex-basis: 100% !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    margin: 8px 0 0 !important;
+  }
+  nav[data-mict-pkgdown-nav="true"] .navbar-nav {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  nav[data-mict-pkgdown-nav="true"] .navbar-nav:not(.me-auto) {
+    margin-left: 0 !important;
+  }
 }
