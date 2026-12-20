@@ -19,6 +19,9 @@ publish_tutorial <- function(source_html, slug=tools::file_path_sans_ext(basenam
  }
  st=xml2::read_xml('<style id="mict-pkgdown-integration">body{padding-top:70px!important}nav[data-mict-pkgdown-nav="true"]{width:100%!important;left:0!important;right:0!important}</style>')
  xml2::xml_add_child(hd,st)
+ # Keep navbar-specific corrections separate from Quarto's scientific styling.
+ link <- xml2::read_xml('<link rel="stylesheet" href="mict-navbar-fix.css" id="mict-navbar-fix"/>')
+ xml2::xml_add_child(hd, link)
  body=rvest::html_element(tut,"body"); first=xml2::xml_child(body,1)
  if(!is.na(first)) xml2::xml_add_sibling(first,nc,.where="before") else xml2::xml_add_child(body,nc)
  outfile=file.path(outdir,paste0(slug,".html")); xml2::write_html(tut,outfile,options="format")
