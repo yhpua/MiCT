@@ -1,0 +1,73 @@
+/* MiCT navbar compatibility layer for standalone Quarto pages.
+   Loaded after Quarto/pkgdown styles; affects only the pkgdown navigation. */
+nav[data-mict-pkgdown-nav="true"] {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  width: 100% !important;
+  min-height: 56px;
+  z-index: 2000 !important;
+  background: #f8f9fa !important;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 0 !important;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+nav[data-mict-pkgdown-nav="true"] > .container {
+  width: 100% !important;
+  max-width: 1320px !important;
+  margin: 0 auto !important;
+  padding: 8px 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px;
+}
+nav[data-mict-pkgdown-nav="true"] a {
+  color: #495057 !important;
+  text-decoration: none !important;
+}
+nav[data-mict-pkgdown-nav="true"] a:hover { color: #212529 !important; }
+nav[data-mict-pkgdown-nav="true"] .navbar-brand {
+  color: #212529 !important;
+  font-size: 20px !important;
+  font-weight: 400 !important;
+  white-space: nowrap;
+}
+nav[data-mict-pkgdown-nav="true"] .nav-text { font-size: 12px; white-space: nowrap; }
+nav[data-mict-pkgdown-nav="true"] .navbar-collapse {
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  min-width: 0;
+}
+nav[data-mict-pkgdown-nav="true"] .navbar-nav {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 2px;
+  list-style: none !important;
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+}
+nav[data-mict-pkgdown-nav="true"] .navbar-nav.me-auto { margin-right: auto !important; }
+nav[data-mict-pkgdown-nav="true"] .nav-link {
+  display: block !important;
+  padding: 8px 10px !important;
+  font-size: 15px !important;
+  white-space: nowrap;
+}
+nav[data-mict-pkgdown-nav="true"] .navbar-nav:not(.me-auto) { margin-left: auto !important; }
+nav[data-mict-pkgdown-nav="true"] input.form-control {
+  width: 175px !important;
+  max-width: 100%;
+  font-size: 14px !important;
+  padding: 7px 11px !important;
+  border: 1px solid #dee2e6 !important;
+  border-radius: 5px !important;
+  background: white !important;
+}
+nav[data-mict-pkgdown-nav="true"] .navbar-toggler { display: none; }
+@media (max-width: 767px) {
+  nav[data-mict-pkgdown-nav="true"] > .container { flex-wrap: wrap; }
+  nav[data-mict-pkgdown-nav="true"] .navbar-collapse { width: 100%; flex-basis: 100%; }
+  nav[data-mict-pkgdown-nav="true"] .navbar-nav { flex-wrap: wrap; }
+  nav[data-mict-pkgdown-nav="true"] input.form-control { width: 135px !important; }
+  body { padding-top: 105px !important; }
+}
