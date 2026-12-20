@@ -24,6 +24,7 @@ from 0 to 30 at each time point."><meta property="og:image" content="https://yhp
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../tutorials/Getting_Started_with_MiCT.html">Tutorials</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -59,7 +60,8 @@ from 0 to 30 at each time point.</p>
 <span>  sd_tetch <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  rel_trt <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>  return_latent <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  add_change <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  add_change <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  item_suffix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">".t1"</span>, <span class="st">".t2"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -111,6 +113,13 @@ parameters in the output object.</p></dd>
 <dd><p>Logical. If <code>TRUE</code>, adds <code>change = score_t2 - score_t1</code>
 to the returned data frame. Defaults to <code>FALSE</code>.</p></dd>
 
+
+<dt id="arg-item-suffix">item_suffix<a class="anchor" aria-label="anchor" href="#arg-item-suffix"></a></dt>
+<dd><p>Character vector of length two giving the suffixes
+appended to item names at Time 1 and Time 2, respectively. Defaults to
+<code>c(".t1", ".t2")</code>. Use <code>c("", ".1")</code> to retain the previous naming
+convention.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -148,10 +157,10 @@ Qual Life Res. 2024;33:963-973.</p>
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">simdat</span><span class="op">(</span>N <span class="op">=</span> <span class="fl">200</span>, add_change <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">datw</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "item1"    "item2"    "item3"    "item4"    "item5"    "item6"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "item7"    "item8"    "item9"    "item10"   "item1.1"  "item2.1" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "item3.1"  "item4.1"  "item5.1"  "item6.1"  "item7.1"  "item8.1" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "item9.1"  "item10.1" "trat"     "score_t1" "score_t2" "change"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "item1.t1"  "item2.t1"  "item3.t1"  "item4.t1"  "item5.t1"  "item6.t1" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "item7.t1"  "item8.t1"  "item9.t1"  "item10.t1" "item1.t2"  "item2.t2" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "item3.t2"  "item4.t2"  "item5.t2"  "item6.t2"  "item7.t2"  "item8.t2" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "item9.t2"  "item10.t2" "trat"      "score_t1"  "score_t2"  "change"   </span>
 <span class="r-in"><span><span class="va">sim</span><span class="op">$</span><span class="va">truth</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $target_rel_trt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7</span>

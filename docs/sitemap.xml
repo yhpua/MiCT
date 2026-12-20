@@ -13,8 +13,10 @@
 <url><loc>https://yhpua.github.io/MiCT/reference/mic_lcfa.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/mic_pred.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/mic_roc.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/mim_dimen.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/mim_threshold.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/mim_threshold_details.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/print.mim_dimen.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/simdat.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/sim_mic_lcfa.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/sim_threshold.html</loc></url>
@@ -22,5 +24,7 @@
 <url><loc>https://yhpua.github.io/MiCT/reference/tr_reliability.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/tr_reliability_model.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/var_discretize.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/tutorials/Getting_Started_with_MiCT.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/tutorials/mict-navbar.html</loc></url>
 </urlset>
 

@@ -1,4 +1,14 @@
 url: https://yhpua.github.io/MiCT/
+
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [reference, tutorials_page, news]
+    right: [search, github]
+
+  components:
+    tutorials_page:
+      text: Tutorials
+      href: tutorials/Getting_Started_with_MiCT.html

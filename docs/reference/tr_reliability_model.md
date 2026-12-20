@@ -90,28 +90,28 @@ tr_reliability_model(
   anchor = "trat",
   xsec = FALSE,
   pair_by = "suffix",
-  t1_suffix = "",
-  t2_suffix = "\\.1"
+  t1_suffix = "\\.t1",
+  t2_suffix = "\\.t2"
 )
 #> 
 #> ================ ANCHOR RELIABILITY CFA MODEL ================
 #> 
 #> 
 #> # Factors
-#> F1 =~ item1 + item2 + item3 + item4 + item5 + item6 + item7 + item8 + item9 + item10 + trat
-#> F2 =~ item1.1 + item2.1 + item3.1 + item4.1 + item5.1 + item6.1 + item7.1 + item8.1 + item9.1 + item10.1 + trat
+#> F1 =~ item1.t1 + item2.t1 + item3.t1 + item4.t1 + item5.t1 + item6.t1 + item7.t1 + item8.t1 + item9.t1 + item10.t1 + trat
+#> F2 =~ item1.t2 + item2.t2 + item3.t2 + item4.t2 + item5.t2 + item6.t2 + item7.t2 + item8.t2 + item9.t2 + item10.t2 + trat
 #> 
 #> # Correlated errors over time
-#> item1 ~~ item1.1
-#> item2 ~~ item2.1
-#> item3 ~~ item3.1
-#> item4 ~~ item4.1
-#> item5 ~~ item5.1
-#> item6 ~~ item6.1
-#> item7 ~~ item7.1
-#> item8 ~~ item8.1
-#> item9 ~~ item9.1
-#> item10 ~~ item10.1
+#> item1.t1 ~~ item1.t2
+#> item2.t1 ~~ item2.t2
+#> item3.t1 ~~ item3.t2
+#> item4.t1 ~~ item4.t2
+#> item5.t1 ~~ item5.t2
+#> item6.t1 ~~ item6.t2
+#> item7.t1 ~~ item7.t2
+#> item8.t1 ~~ item8.t2
+#> item9.t1 ~~ item9.t2
+#> item10.t1 ~~ item10.t2
 #> 
 #> ===============================================================
 ```

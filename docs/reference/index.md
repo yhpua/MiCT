@@ -19,10 +19,14 @@
   Predicted Minimal Important Change (MIC)
 - [`mic_roc()`](https://yhpua.github.io/MiCT/reference/mic_roc.md) :
   ROC-Based Minimal Important Change
+- [`mim_dimen()`](https://yhpua.github.io/MiCT/reference/mim_dimen.md) :
+  Assess Dimensionality of Multi-Item Measures
 - [`mim_threshold()`](https://yhpua.github.io/MiCT/reference/mim_threshold.md)
   : Estimate a CFA-based threshold for a multi-item questionnaire
 - [`mim_threshold_details()`](https://yhpua.github.io/MiCT/reference/mim_threshold_details.md)
   : Extract hidden details from a mim_threshold object
+- [`print(`*`<mim_dimen>`*`)`](https://yhpua.github.io/MiCT/reference/print.mim_dimen.md)
+  : Print Dimensionality Assessment Summary
 - [`simdat()`](https://yhpua.github.io/MiCT/reference/simdat.md) :
   Simulate Longitudinal PROM Data and a Binary Anchor
 - [`sim_mic_lcfa()`](https://yhpua.github.io/MiCT/reference/sim_mic_lcfa.md)

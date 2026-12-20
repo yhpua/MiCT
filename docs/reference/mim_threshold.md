@@ -147,9 +147,9 @@ out <- mim_threshold(
   var_formula = trat ~ .,
   B = 0
 )
-#> MIM items: item1, item2, item3, item4, item5, item6, item7, item8, item9, item10
+#> MIM items: item1.t1, item2.t1, item3.t1, item4.t1, item5.t1, item6.t1, item7.t1, item8.t1, item9.t1, item10.t1
 #> Generated lavaan model:
-#> F1 =~ item1_ord + item2_ord + item3_ord + item4_ord + item5_ord + item6_ord + item7_ord + item8_ord + item9_ord + item10_ord + lambda_anchor*trat
+#> F1 =~ item1.t1_ord + item2.t1_ord + item3.t1_ord + item4.t1_ord + item5.t1_ord + item6.t1_ord + item7.t1_ord + item8.t1_ord + item9.t1_ord + item10.t1_ord + lambda_anchor*trat
 #> trat | tau_anchor*t1
 
 out
@@ -158,7 +158,7 @@ out
 #> Threshold: 13.7125 
 #> Anchor variable: trat 
 #> Number of items: 10 
-#> Items: item1, item2, item3, item4, item5, item6, item7, item8, item9, item10 
+#> Items: item1.t1, item2.t1, item3.t1, item4.t1, item5.t1, item6.t1, item7.t1, item8.t1, item9.t1, item10.t1 
 #> 
 #> Please use `mim_threshold_details(x)` to retrieve the lavaan fit, CFA data, probabilities, and bootstrap results.
 ```
