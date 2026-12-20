@@ -16,9 +16,7 @@
 #' @details
 #' The default equalizes paired categories. With `auto_equalize = FALSE`,
 #' unmatched thresholds are left unconstrained; this does not imply measurement
-#' non-invariance. The expected-score
-#' mapping still uses T1 item parameters and T1 observed response values; it
-#' does not yet implement a hybrid T1/T2 threshold reconstruction.
+#' non-invariance.
 #'
 #' The LCFA model uses both Time 1 and Time 2 item responses, together with the
 #' transition rating, to estimate the latent MIC and present-state bias. The
@@ -115,8 +113,12 @@
 #'   model, fitted LCFA object, bootstrap details, and a table of unconstrained
 #'   item thresholds when `auto_equalize = FALSE`. The table describes the
 #'   generated model, not arbitrary edits made using `model` or `replace_model`.
-#' @param print_model Logical. If `TRUE`, prints the generated lavaan model.
-#' @param verbose Logical. If `TRUE`, prints progress messages.
+#' @param print_model Logical. If `TRUE`, displays the model syntax during fitting.
+#'   The four-section summary includes model syntax when `verbose = TRUE`.
+#'   Defaults to `FALSE` to avoid displaying the syntax twice.
+#' @param verbose Logical. If `TRUE` (default), displays the four-section
+#'   summary during fitting, including when the result is assigned. If `FALSE`,
+#'   suppresses the automatic summary (other package warnings may still appear).
 #'
 #' @return A `mic_lcfa` object with elements including:
 #' \itemize{
@@ -126,11 +128,21 @@
 #'   \item `MIC.ets.irt`: IRT-based expected-score MIC, if requested;
 #'   \item `MIC.ets.cfa`: CFA-based expected-score MIC, if requested;
 #'   \item `MIC_CI`: bootstrap confidence interval, if requested;
-#'   \item `nboot`: number of successful bootstrap estimates.
+#'   \item `nboot`: number of successful bootstrap estimates;
+#'   \item `fit_summary`: scaled CFI, TLI, RMSEA and SRMR;
+#'   \item `mod_summary`: seven largest modification indices;
+#'   \item `modification_indices`: complete modification-index table.
+#'   \item `mod_diagnostic`: explanation if modification indices are unavailable.
 #' }
 #'
 #' If `return_prepared = TRUE`, the returned object also contains the prepared
 #' data, generated lavaan model, fitted LCFA object, and bootstrap values.
+#' With `verbose = TRUE`, the four-section summary is displayed automatically
+#' even when the return value is assigned. The result is returned invisibly to
+#' prevent duplicate printing. Explicitly evaluating `out` prints it again.
+#' Printing the result displays model syntax, fit indices, modification indices,
+#' and MIC estimates (three decimal places). Modification indices suggest
+#' possible changes but do not establish measurement non-invariance.
 #'
 #' @details
 #' **Model customization.** By default, the standard LCFA model is generated.
@@ -200,7 +212,7 @@ mic_lcfa <- function(
     N_ets = 5000L,                           # IRT Monte Carlo sample size
     score_method = c("irt", "cfa", "both"), # Expected-score mapping
     return_prepared = FALSE,                 # Return diagnostic objects
-    print_model = TRUE,                      # Display lavaan syntax
+    print_model = FALSE,                     # Display syntax immediately during fitting
     verbose = TRUE                           # Progress output
 ) {
   # PURPOSE: Estimate anchor-based MIC and present-state bias using LCFA.
@@ -397,7 +409,7 @@ mic_lcfa <- function(
          call. = FALSE)
   }
 
-  if (isTRUE(print_model)) {
+  if (isTRUE(print_model) && !isTRUE(verbose)) {
     cat("\n================ LCFA LAVAAN MODEL ================\n\n")
     cat(model_lcfa)
     cat("\n====================================================\n")
@@ -420,6 +432,53 @@ mic_lcfa <- function(
 
   if (!isTRUE(converged)) {
     stop("LCFA model did not converge.", call. = FALSE)
+  }
+
+  # Summarize scaled model fit and retain the complete modification indices.
+  # Unavailable scaled measures remain NA rather than being silently substituted.
+  fit_keys <- c("cfi.scaled", "tli.scaled", "rmsea.scaled", "srmr")
+  fit_values <- tryCatch(
+    suppressWarnings(lavaan::fitMeasures(fit_lcfa, fit_keys)),
+    error = function(e) {
+      warning("Model fit indices could not be calculated: ",
+              conditionMessage(e), call. = FALSE)
+      stats::setNames(rep(NA_real_, length(fit_keys)), fit_keys)
+    }
+  )
+  fit_summary <- as.data.frame(as.list(stats::setNames(
+    as.numeric(fit_values), c("CFI", "TLI", "RMSEA", "SRMR")
+  )))
+
+  mod_diagnostic <- NULL
+  modification_indices <- tryCatch(
+    suppressWarnings(lavaan::modificationIndices(
+      fit_lcfa, standardized = TRUE, sort. = TRUE
+    )),
+    error = function(e) {
+      mod_diagnostic <<- paste0("Modification indices could not be calculated: ",
+                               conditionMessage(e))
+      NULL
+    }
+  )
+  if (!is.null(modification_indices) && nrow(modification_indices) == 0L) {
+    mod_diagnostic <- "No eligible fixed parameters were found for modification indices."
+  }
+  if (is.null(modification_indices) && is.null(mod_diagnostic)) {
+    mod_diagnostic <- "Modification indices were not returned by lavaan."
+  }
+  mod_summary <- NULL
+  if (!is.null(modification_indices) && nrow(modification_indices) > 0L) {
+    preview_cols <- intersect(
+      c("lhs", "op", "rhs", "mi", "epc", "sepc.all"),
+      names(modification_indices)
+    )
+    mod_summary <- utils::head(
+      modification_indices[, preview_cols, drop = FALSE], 7L
+    )
+    for (nm in intersect(c("mi", "epc", "sepc.all"), names(mod_summary))) {
+      mod_summary[[nm]] <- round(mod_summary[[nm]], 3L)
+    }
+    rownames(mod_summary) <- NULL
   }
 
   pe <- lavaan::parameterEstimates(fit_lcfa, rsquare = TRUE)
@@ -645,6 +704,11 @@ mic_lcfa <- function(
     MIC.ets.cfa = MIC.ets.cfa,
     score_method = score_method,
     auto_equalize = auto_equalize,
+    model_lcfa = model_lcfa,
+    fit_summary = fit_summary,
+    mod_summary = mod_summary,
+    modification_indices = modification_indices,
+    mod_diagnostic = mod_diagnostic,
     MIC_CI = MIC_CI,
     MIC_CI_irt = MIC_CI_irt,
     MIC_CI_cfa = MIC_CI_cfa,
@@ -664,58 +728,99 @@ mic_lcfa <- function(
     out$boot_cfa <- boot_cfa
   }
 
-  structure(out, class = "mic_lcfa")
+  # Display once during fitting, including when assigned to an object.
+  # Invisible return prevents R from automatically printing it a second time.
+  out <- structure(out, class = "mic_lcfa")
+  if (isTRUE(verbose)) {
+    base::print(out)
+  }
+  invisible(out)
 }
 
+#' Display Longitudinal CFA Diagnostics and MIC Estimates
+#'
+#' @param x A fitted `mic_lcfa` result.
+#' @param digits Number of decimal places for numeric output (default 3).
+#' @param ... Unused.
+#' @return `x`, invisibly.
+#' @examples
+#' \donttest{
+#' set.seed(123)
+#' sim <- simdat(N = 300)
+#' dat <- sim$datw[, c(paste0("item", 1:10, ".t1"),
+#'                    paste0("item", 1:10, ".t2"), "trat")]
+#' out <- mic_lcfa(dat, trt = "trat", B = 0, score_method = "cfa",
+#'                 print_model = FALSE, verbose = FALSE)
+#' out
+#' }
 #' @export
-print.mic_lcfa <- function(x, digits = 4, ...) {
+print.mic_lcfa <- function(
+    x,                # Fitted LCFA result
+    digits = 3,       # Decimal places in console output
+    ...               # Unused
+) {
+  # PURPOSE: Display the model, diagnostic indices, and MIC estimates.
+  # BEHAVIOR: Show seven leading modification indices, retaining all in x.
+  if (!is.numeric(digits) || length(digits) != 1L || is.na(digits) ||
+      !is.finite(digits) || digits < 0 || digits != as.integer(digits)) {
+    stop("`digits` must be a nonnegative integer.", call. = FALSE)
+  }
 
-  cat("LCFA-based MIC estimation\n")
-  cat("--------------------------------------\n")
-  cat("Present-state bias:", round(x$psb, digits), "\n")
-  cat("MIC theta:", round(x$MIC.theta, digits), "\n")
-  cat("Score method:", x$score_method, "\n")
-
-  if (identical(x$score_method, "both")) {
-
-    cat("MIC expected test score, IRT:", round(x$MIC.ets.irt, digits), "\n")
-    cat("MIC expected test score, CFA:", round(x$MIC.ets.cfa, digits), "\n")
-
+  cat("[1] Model syntax\n")
+  if (!is.null(x$model_lcfa)) {
+    cat(x$model_lcfa, "\n", sep = "")
   } else {
+    cat("Model syntax not stored in this object.\n")
+  }
 
-    cat("MIC expected test score:", round(x$MIC.ets, digits), "\n")
+  cat("\n[2] Model fit indices\n")
+  if (!is.null(x$fit_summary)) {
+    fm <- x$fit_summary
+    for (nm in names(fm)) fm[[nm]] <- round(fm[[nm]], digits)
+    base::print(fm, row.names = FALSE)
+  } else {
+    cat("Model fit indices not stored in this object.\n")
+  }
+
+  cat("\n[3] Modification indices\n")
+  if (!is.null(x$mod_summary) && nrow(x$mod_summary) > 0L) {
+    mi <- x$mod_summary
+    for (nm in intersect(c("mi", "epc", "sepc.all"), names(mi))) {
+      mi[[nm]] <- round(mi[[nm]], digits)
+    }
+    base::print(mi, row.names = FALSE)
+  } else {
+    cat(if (is.null(x$mod_diagnostic))
+      "Modification indices are not available for this object.\n"
+      else paste0(x$mod_diagnostic, "\n"))
+  }
+
+  cat("\n[4] MIC estimation\n")
+  fmt <- function(value) {
+    if (is.null(value) || length(value) != 1L || is.na(value)) return("NA")
+    formatC(as.numeric(value), format = "f", digits = digits)
+  }
+  cat("Present-state bias:", fmt(x$psb), "\n")
+  cat("MIC theta:", fmt(x$MIC.theta), "\n")
+  cat("Score method:", x$score_method, "\n")
+  if (identical(x$score_method, "both")) {
+    cat("MIC expected test score, IRT:", fmt(x$MIC.ets.irt), "\n")
+    cat("MIC expected test score, CFA:", fmt(x$MIC.ets.cfa), "\n")
+  } else {
+    cat("MIC expected test score:", fmt(x$MIC.ets), "\n")
   }
 
   if (!is.null(x$MIC_CI)) {
-
-    cat("\nBootstrap 95% CI\n")
-    cat("----------------\n")
-
+    cat("Bootstrap 95% CI\n")
     if (is.matrix(x$MIC_CI)) {
-
       for (i in seq_len(nrow(x$MIC_CI))) {
-        cat(
-          rownames(x$MIC_CI)[i],
-          ": ",
-          round(x$MIC_CI[i, 1L], digits),
-          " to ",
-          round(x$MIC_CI[i, 2L], digits),
-          "\n",
-          sep = ""
-        )
+        cat(rownames(x$MIC_CI)[i], ": ", fmt(x$MIC_CI[i, 1L]),
+            " to ", fmt(x$MIC_CI[i, 2L]), "\n", sep = "")
       }
-
     } else {
-
-      cat(
-        round(x$MIC_CI[1L], digits),
-        " to ",
-        round(x$MIC_CI[2L], digits),
-        "\n"
-      )
+      cat(fmt(x$MIC_CI[1L]), "to", fmt(x$MIC_CI[2L]), "\n")
     }
   }
-
   invisible(x)
 }
 
