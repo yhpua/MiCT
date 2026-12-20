@@ -34,9 +34,26 @@ jobs:
           extra-packages: any::pkgdown, local::.
           needs: website
 
+      # Preserve externally rendered Quarto HTML across pkgdown's site rebuild.
+      - name: Save pre-rendered tutorials
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/mict-tutorials"
+          if [ -d docs/tutorials ]; then
+            cp -a docs/tutorials/. "$RUNNER_TEMP/mict-tutorials/"
+          fi
+
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
+
+      - name: Restore pre-rendered tutorials
+        shell: bash
+        run: |
+          mkdir -p docs/tutorials
+          cp -a "$RUNNER_TEMP/mict-tutorials/." docs/tutorials/
+          test -f docs/tutorials/Getting_Started_with_MiCT.html
+
 
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
