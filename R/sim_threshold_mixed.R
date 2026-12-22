@@ -631,10 +631,11 @@ sim_threshold_mixed <- function(
 
 #' Print a mixed-indicator threshold result
 #'
-#' @param x An object returned by [sim_threshold_mixed()].
+#' @param x An object returned by `sim_threshold_mixed()`.
 #' @param digits Number of decimal places used for displayed numeric results.
 #' @param ... Additional arguments passed to data-frame printing.
 #' @return `x`, invisibly.
+#' @keywords internal
 #' @export
 #' @method print sim_threshold_mixed
 print.sim_threshold_mixed <- function(
