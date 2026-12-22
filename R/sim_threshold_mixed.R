@@ -629,8 +629,8 @@ sim_threshold_mixed <- function(
   out
 }
 
-# @export
-# @rdname sim_threshold_mixed
+#' @export
+#' @rdname sim_threshold_mixed
 print.sim_threshold_mixed <- function(
     x,                  # Fitted threshold result
     digits = 2L,        # Decimal places for displayed numbers
@@ -704,10 +704,10 @@ print.sim_threshold_mixed <- function(
   invisible(x)
 }
 
-# Retrieve detailed results from a mixed-indicator threshold fit
-# @param object A `sim_threshold_mixed` result.
-# @return The underlying results list, including lavaan fits, syntax and data.
-# @export
+#' Retrieve detailed results from a mixed-indicator threshold fit
+#' @param object A `sim_threshold_mixed` result.
+#' @return The underlying results list, including lavaan fits, syntax and data.
+#' @export
 sim_threshold_mixed_details <- function(
     object              # Fitted sim_threshold_mixed result
 ) {
