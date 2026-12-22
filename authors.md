@@ -15,13 +15,13 @@ Source:
 [`DESCRIPTION`](https://github.com/yhpua/MiCT/blob/main/DESCRIPTION)
 
 Eekhout I, Terluin B, Pua Y (2026). *MiCT: Minimal Important Change and
-Threshold Estimation*. R package version 2.0.0,
+Threshold Estimation*. R package version 2.1.0,
 <https://github.com/yhpua/MiCT>.
 
     @Manual{,
       title = {MiCT: Minimal Important Change and Threshold Estimation},
       author = {Iris Eekhout and Berend Terluin and Yong-Hao Pua},
       year = {2026},
-      note = {R package version 2.0.0},
+      note = {R package version 2.1.0},
       url = {https://github.com/yhpua/MiCT},
     }
