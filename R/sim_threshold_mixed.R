@@ -194,26 +194,26 @@ sim_threshold_mixed <- function(
     verbose = FALSE,                            # Display generated lavaan syntax
     seed = NULL                                 # Optional bootstrap random seed
 ) {
-  #' PURPOSE
-  #' Estimate one or more anchor-referenced thresholds for a continuous SIM.
-  #' ARGUMENTS
-  #' mydata and var_formula specify anchor ~ SIM + auxiliaries; group selects
-  #' multigroup CFA; ordered identifies ordinal auxiliaries.
-  #' tr_cut = NULL fits the ordinal anchor; a supplied cut dichotomizes it.
-  #' min_cell_n (30) omits sparse transitions and subsequent higher levels.
-  #' B controls bootstrap attempts (0 = delta CI); report_every (50) progress.
-  #' conf_level, min_boot_success, factor_name, std.lv, parameterization,
-  #' estimator, reference_group, comparisons, verbose and seed retain their roles.
-  #' BEHAVIOR
-  #' Fit an ordinal anchor by default, or a binary anchor when tr_cut is set. Obtain common thresholds
-  #' and configural group-specific sensitivity estimates for each boundary.
-  #' Bootstrap common thresholds using the same resamples across boundaries.
-  #' OUTPUT
-  #' A sim_threshold_mixed list with tidy threshold, group_thresholds and
-  #' threshold_differences data frames, plus model fits and diagnostics.
-  #' EXAMPLE
-  #' # out <- sim_threshold_mixed(d, anchor ~ sts + walk, B = 0)
-  #' # out$threshold
+  # PURPOSE
+  # Estimate one or more anchor-referenced thresholds for a continuous SIM.
+  # ARGUMENTS
+  # mydata and var_formula specify anchor ~ SIM + auxiliaries; group selects
+  # multigroup CFA; ordered identifies ordinal auxiliaries.
+  # tr_cut = NULL fits the ordinal anchor; a supplied cut dichotomizes it.
+  # min_cell_n (30) omits sparse transitions and subsequent higher levels.
+  # B controls bootstrap attempts (0 = delta CI); report_every (50) progress.
+  # conf_level, min_boot_success, factor_name, std.lv, parameterization,
+  # estimator, reference_group, comparisons, verbose and seed retain their roles.
+  # BEHAVIOR
+  # Fit an ordinal anchor by default, or a binary anchor when tr_cut is set. Obtain common thresholds
+  # and configural group-specific sensitivity estimates for each boundary.
+  # Bootstrap common thresholds using the same resamples across boundaries.
+  # OUTPUT
+  # A sim_threshold_mixed list with tidy threshold, group_thresholds and
+  # threshold_differences data frames, plus model fits and diagnostics.
+  # EXAMPLE
+  # # out <- sim_threshold_mixed(d, anchor ~ sts + walk, B = 0)
+  # # out$threshold
 
   # Validate options and model variables before modifying the analysis data.
   if (!requireNamespace("lavaan", quietly = TRUE))
@@ -400,7 +400,7 @@ sim_threshold_mixed <- function(
         if (comparisons != "none") {
           pairs <- if (comparisons == "reference") {
             lapply(seq.int(2L, n_groups), function(g) c(1L, g))
-          } else combn(seq_len(n_groups), 2L, simplify = FALSE)
+          } else utils::combn(seq_len(n_groups), 2L, simplify = FALSE)
           for (pair in pairs) {
             i <- pair[1L]; g <- pair[2L]
             expr <- function(k) sprintf(
@@ -498,7 +498,7 @@ sim_threshold_mixed <- function(
                 "cfi.scaled", "tli.scaled", "rmsea.scaled",
                 "rmsea.ci.lower.scaled", "rmsea.ci.upper.scaled", "srmr")
   fm <- lavaan::fitMeasures(fit_invariant)
-  model_fit <- setNames(rep(NA_real_, length(measures)), measures)
+  model_fit <- stats::setNames(rep(NA_real_, length(measures)), measures)
   present <- intersect(names(model_fit), names(fm))
   model_fit[present] <- fm[present]
   nobs <- lavaan::lavInspect(fit_invariant, "nobs")
@@ -514,7 +514,7 @@ sim_threshold_mixed <- function(
                            dimnames = list(as.character(selected), c("lower", "upper"))),
                acceptance_rule = "converged_and_finite_by_boundary",
                converged = 0L, admissible = 0L, accepted_inadmissible = 0L,
-               successful_by_level = setNames(integer(length(selected)), as.character(selected)),
+               successful_by_level = stats::setNames(integer(length(selected)), as.character(selected)),
                diagnostics = data.frame())
   if (B > 0L) {
     if (!is.null(seed)) {
@@ -629,23 +629,29 @@ sim_threshold_mixed <- function(
   out
 }
 
+#' Print a mixed-indicator threshold result
+#'
+#' @param x An object returned by [sim_threshold_mixed()].
+#' @param digits Number of decimal places used for displayed numeric results.
+#' @param ... Additional arguments passed to data-frame printing.
+#' @return `x`, invisibly.
 #' @export
-#' @rdname sim_threshold_mixed
+#' @method print sim_threshold_mixed
 print.sim_threshold_mixed <- function(
     x,                  # Fitted threshold result
     digits = 2L,        # Decimal places for displayed numbers
     ...                 # Additional data-frame display arguments
 ) {
-  #' PURPOSE
-  #' Display a compact summary when a sim_threshold_mixed object is typed.
-  #' ARGUMENTS
-  #' x is the fitted result; digits controls numeric display; ... is passed to data-frame printing.
-  #' OUTPUT
-  #' Native data-frame summaries of thresholds and sensitivity results, plus model fit;
-  #' return x invisibly without altering it.
-  #' EXAMPLE
-  #' # out <- sim_threshold_mixed(d, anchor ~ mpg + aux, B = 0)
-  #' # out
+  # PURPOSE
+  # Display a compact summary when a sim_threshold_mixed object is typed.
+  # ARGUMENTS
+  # x is the fitted result; digits controls numeric display; ... is passed to data-frame printing.
+  # OUTPUT
+  # Native data-frame summaries of thresholds and sensitivity results, plus model fit;
+  # return x invisibly without altering it.
+  # EXAMPLE
+  # # out <- sim_threshold_mixed(d, anchor ~ mpg + aux, B = 0)
+  # # out
   # This S3 method is invoked automatically when the user types the object
   # name at the console; no explicit display call is required in examples.
   # Format finite numbers consistently while preserving NA indicators.
@@ -711,14 +717,14 @@ print.sim_threshold_mixed <- function(
 sim_threshold_mixed_details <- function(
     object              # Fitted sim_threshold_mixed result
 ) {
-  #' PURPOSE
-  #' Return the full underlying results of a threshold fit.
-  #' ARGUMENTS
-  #' object is a sim_threshold_mixed result.
-  #' OUTPUT
-  #' Unclassed list of thresholds, diagnostics, fitted models and settings.
-  #' EXAMPLE
-  #' # sim_threshold_mixed_details(out)
+  # PURPOSE
+  # Return the full underlying results of a threshold fit.
+  # ARGUMENTS
+  # object is a sim_threshold_mixed result.
+  # OUTPUT
+  # Unclassed list of thresholds, diagnostics, fitted models and settings.
+  # EXAMPLE
+  # # sim_threshold_mixed_details(out)
   if (!inherits(object, "sim_threshold_mixed"))
     stop("object must be a sim_threshold_mixed result.", call. = FALSE)
   unclass(object)
