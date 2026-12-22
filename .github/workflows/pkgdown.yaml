@@ -64,7 +64,11 @@ jobs:
       - name: Remove obsolete reference pages
         shell: bash
         run: |
-          rm -f docs/reference/print.mim_dimen.html
+          rm -f \
+            docs/reference/print.lcfa_model.html \
+            docs/reference/print.mic_lcfa.html \
+            docs/reference/print.mim_dimen.html \
+            docs/reference/print.sim_threshold_mixed.html
 
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
