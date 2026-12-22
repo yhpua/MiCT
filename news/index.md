@@ -16,9 +16,12 @@
   [`lcfa_model()`](https://yhpua.github.io/MiCT/reference/lcfa_model.md)
   response-category handling. With `auto_equalize = TRUE` (default),
   item categories are collapsed so that the same items have the same
-  response categories. With
-  `auto_equalize =`FALSE`, original item categories are retained, shared thresholds are constrained equal and unmatched thresholds are left unconstrained. Added`add_model`and`replace_model`arguments to`mic_lcfa()\`
-  for appending or replacing lavaan model syntax.
+  response categories. With `auto_equalize = FALSE`, original item
+  categories are retained, shared thresholds are constrained equal, and
+  unmatched thresholds are left unconstrained. Added `add_model` and
+  `replace_model` arguments to
+  [`mic_lcfa()`](https://yhpua.github.io/MiCT/reference/mic_lcfa.md) for
+  appending or replacing lavaan model syntax.
 - [`simdat()`](https://yhpua.github.io/MiCT/reference/simdat.md) names
   simulated item responses with `.t1` and `.t2` suffixes by default.
 
