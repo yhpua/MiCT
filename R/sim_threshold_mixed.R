@@ -498,7 +498,7 @@ sim_threshold_mixed <- function(
                 "cfi.scaled", "tli.scaled", "rmsea.scaled",
                 "rmsea.ci.lower.scaled", "rmsea.ci.upper.scaled", "srmr")
   fm <- lavaan::fitMeasures(fit_invariant)
-  model_fit <- setNames(rep(NA_real_, length(measures)), measures)
+  model_fit <- stats::setNames(rep(NA_real_, length(measures)), measures)
   present <- intersect(names(model_fit), names(fm))
   model_fit[present] <- fm[present]
   nobs <- lavaan::lavInspect(fit_invariant, "nobs")
@@ -514,7 +514,7 @@ sim_threshold_mixed <- function(
                            dimnames = list(as.character(selected), c("lower", "upper"))),
                acceptance_rule = "converged_and_finite_by_boundary",
                converged = 0L, admissible = 0L, accepted_inadmissible = 0L,
-               successful_by_level = setNames(integer(length(selected)), as.character(selected)),
+               successful_by_level = stats::setNames(integer(length(selected)), as.character(selected)),
                diagnostics = data.frame())
   if (B > 0L) {
     if (!is.null(seed)) {
@@ -629,8 +629,14 @@ sim_threshold_mixed <- function(
   out
 }
 
+#' Print a mixed-indicator threshold result
+#'
+#' @param x An object returned by [sim_threshold_mixed()].
+#' @param digits Number of decimal places used for displayed numeric results.
+#' @param ... Additional arguments passed to data-frame printing.
+#' @return `x`, invisibly.
 #' @export
-#' @rdname sim_threshold_mixed
+#' @method print sim_threshold_mixed
 print.sim_threshold_mixed <- function(
     x,                  # Fitted threshold result
     digits = 2L,        # Decimal places for displayed numbers
