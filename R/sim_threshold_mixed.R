@@ -400,7 +400,7 @@ sim_threshold_mixed <- function(
         if (comparisons != "none") {
           pairs <- if (comparisons == "reference") {
             lapply(seq.int(2L, n_groups), function(g) c(1L, g))
-          } else combn(seq_len(n_groups), 2L, simplify = FALSE)
+          } else utils::combn(seq_len(n_groups), 2L, simplify = FALSE)
           for (pair in pairs) {
             i <- pair[1L]; g <- pair[2L]
             expr <- function(k) sprintf(
