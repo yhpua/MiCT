@@ -59,21 +59,13 @@ jobs:
           cp -a "$RUNNER_TEMP/mict-tutorials/." docs/tutorials/
           test -f docs/tutorials/Getting_Started_with_MiCT.html
 
-      # clean:false preserves external tutorials, so explicitly remove obsolete
-      # pkgdown reference pages that are no longer part of the public index.
-      - name: Remove obsolete reference pages
-        shell: bash
-        run: |
-          rm -f \
-            docs/reference/print.lcfa_model.html \
-            docs/reference/print.mic_lcfa.html \
-            docs/reference/print.mim_dimen.html \
-            docs/reference/print.sim_threshold_mixed.html
 
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
         with:
-          clean: false
+          clean: true
+          clean-exclude: |
+            tutorials/**
           branch: gh-pages
           folder: docs
