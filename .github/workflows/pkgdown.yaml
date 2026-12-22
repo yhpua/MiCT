@@ -59,6 +59,12 @@ jobs:
           cp -a "$RUNNER_TEMP/mict-tutorials/." docs/tutorials/
           test -f docs/tutorials/Getting_Started_with_MiCT.html
 
+      # clean:false preserves external tutorials, so explicitly remove obsolete
+      # pkgdown reference pages that are no longer part of the public index.
+      - name: Remove obsolete reference pages
+        shell: bash
+        run: |
+          rm -f docs/reference/print.mim_dimen.html
 
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
