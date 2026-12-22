@@ -467,6 +467,7 @@ print.sim_threshold <- function(x, ...) {
 #'
 #' @return A list of additional model details.
 #'
+#' @export
 sim_threshold_details <- function(x) {
 
   if (!inherits(x, "sim_threshold")) {
