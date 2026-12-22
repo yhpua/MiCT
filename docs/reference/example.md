@@ -171,6 +171,7 @@ mic_roc(
   tr = "trat",
   nboot = 0
 )
+#> Warning: 'transpose=TRUE' is deprecated. Only 'transpose=FALSE' will be allowed in a future version.
 #> ROC-based MIC estimation
 #> ------------------------
 #> MIC ROC: -0.500 

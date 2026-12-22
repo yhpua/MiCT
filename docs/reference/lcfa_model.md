@@ -152,7 +152,6 @@ patterns, using the same logic as
 
 The model defines:
 
-
     psb := (f1/f2) + 1
     b_param := thr.trt/f2
 

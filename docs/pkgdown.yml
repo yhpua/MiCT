@@ -1,8 +1,8 @@
-pandoc: 3.8.3
+pandoc: '3.10'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles: {}
-last_built: 2026-12-20T08:46Z
+last_built: 2026-12-22T09:00Z
 urls:
   reference: https://yhpua.github.io/MiCT/reference
   article: https://yhpua.github.io/MiCT/articles
