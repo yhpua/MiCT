@@ -743,6 +743,7 @@ mic_lcfa <- function(
 #' @param digits Number of decimal places for numeric output (default 3).
 #' @param ... Unused.
 #' @return `x`, invisibly.
+#' @keywords internal
 #' @examples
 #' \donttest{
 #' set.seed(123)
