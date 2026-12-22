@@ -412,24 +412,7 @@ mim_dimen <- function(
   out
 }
 
-#' Print Dimensionality Assessment Summary
-#'
-#' Displays the model syntax, fit indices, modification indices, and (only
-#' for valid bifactor models) ECV, omega hierarchical, and PUC. For
-#' longitudinal analyses the first occasion is T1 and the second is T2.
-#'
-#' @param x An object returned by `mim_dimen()`.
-#' @param ... Unused additional arguments.
-#' @return `x`, invisibly.
-#' @examples
-#' \dontrun{
-#' set.seed(123)
-#' sim <- simdat(N = 200)
-#' x <- mim_dimen(sim$datw[, sim$item_names$t1_items], xsec = TRUE,
-#'                verbose = FALSE)
-#' x
-#' }
-#' @export
+#' @noRd
 print.mim_dimen <- function(
     x,                       # Dimensionality assessment object
     ...                      # Unused print arguments
