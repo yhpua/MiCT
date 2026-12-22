@@ -34,6 +34,11 @@ jobs:
           extra-packages: any::pkgdown, local::.
           needs: website
 
+      # Keep generated help topics in sync with the current Roxygen sources.
+      - name: Generate documentation from Roxygen sources
+        shell: Rscript {0}
+        run: roxygen2::roxygenise()
+
       # Preserve externally rendered Quarto HTML across pkgdown's site rebuild.
       - name: Save pre-rendered tutorials
         shell: bash

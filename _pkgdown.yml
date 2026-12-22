@@ -12,3 +12,36 @@ navbar:
     tutorials_page:
       text: Tutorials
       href: tutorials/Getting_Started_with_MiCT.html
+
+reference:
+  - title: Minimal important change
+    contents:
+      - mic_adjust
+      - mic_iapm
+      - mic_lcfa
+      - mic_pred
+      - mic_roc
+      - sim_mic_lcfa
+
+  - title: Interpretation thresholds
+    contents:
+      - sim_threshold
+      - sim_threshold_details
+      - sim_threshold_mixed
+      - sim_threshold_mixed_details
+      - mim_threshold
+      - mim_threshold_details
+
+  - title: Measurement and dimensionality
+    contents:
+      - mim_dimen
+      - tr_reliability
+      - tr_reliability_model
+
+  - title: Utilities and simulation
+    contents:
+      - example
+      - equalize_levels
+      - lcfa_model
+      - simdat
+      - var_discretize
