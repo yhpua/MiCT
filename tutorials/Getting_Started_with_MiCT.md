@@ -229,7 +229,6 @@ reliability <- tr_reliability(
   item_type = "ordinal")    # Data treated as ordered categorical
 ```
 
-
     ================ ANCHOR RELIABILITY CFA MODEL ================
 
 
@@ -290,7 +289,6 @@ reliability <- tr_reliability(
   item_type = "ordinal"    # Data treated as ordered categorical
 )
 ```
-
 
     ================ ANCHOR RELIABILITY CFA MODEL ================
 
@@ -636,7 +634,6 @@ out_long <- mim_dimen(
 )
 ```
 
-
     --- T1 ---
 
     [1] Model syntax
@@ -704,7 +701,6 @@ fit indices**
 ``` r
 out_xsec <- mim_dimen(data_crosssectional, xsec = TRUE)
 ```
-
 
     --- Cross-sectional ---
 
@@ -1043,7 +1039,6 @@ out_bf <- mim_dimen(
        is smaller than zero. This may be a symptom that the model is not 
        identified.
 
-
     --- T1 ---
 
     [1] Model syntax
@@ -1137,7 +1132,6 @@ out_bf_xsec <- mim_dimen(
        appear to be positive definite! The smallest eigenvalue (= -2.493568e-18) 
        is smaller than zero. This may be a symptom that the model is not 
        identified.
-
 
     --- Cross-sectional ---
 
@@ -2089,7 +2083,6 @@ data = data_longitudinal_item_anchor,   # Name of dataset
 )
 ```
 
-
     ================ ANCHOR RELIABILITY CFA MODEL ================
 
 
@@ -2204,7 +2197,6 @@ reliability <- tr_reliability(
   item_type = "ordinal"
 )
 ```
-
 
     ================ ANCHOR RELIABILITY CFA MODEL ================
 
@@ -2534,7 +2526,6 @@ print_model = TRUE,    # Prints the generated lavaan model
 verbose = TRUE      # Prints progress messages
 )
 ```
-
 
     ================ SIM MIC LCFA MODEL ================
 
@@ -3086,7 +3077,6 @@ data = data_longitudinal_item_anchor,   # Name of dataset
 )
 ```
 
-
     ================ ANCHOR RELIABILITY CFA MODEL ================
 
 
@@ -3211,7 +3201,6 @@ reliability <- tr_reliability(
   continuous_items = "sim_t2"  # SIM continuous; auxiliary item ordinal
 )
 ```
-
 
     ================ ANCHOR RELIABILITY CFA MODEL ================
 
