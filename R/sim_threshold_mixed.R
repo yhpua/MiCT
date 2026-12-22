@@ -4,7 +4,7 @@
 #' `sim_threshold_mixed()` estimates anchor-referenced interpretation
 #' thresholds for a **continuous** single-item measure (SIM), at binary or
 #' ordinal anchor-response transitions, using a one-factor mixed-indicator confirmatory factor analysis (CFA).
-#' Unlike `sim_threshold`The continuous SIM is **not discretized**. The binary or ordinal
+#' Unlike `sim_threshold()`, the continuous SIM is **not discretized**. The binary or ordinal
 #' anchor is modeled as ordinal when `tr_cut = NULL`, using all its observed
 #' category thresholds. When `tr_cut` is supplied, the anchor is dichotomized
 #' at that original response level before CFA. Additional indicators can be
