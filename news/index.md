@@ -2,6 +2,12 @@
 
 ## Changes in version 2.1.0 (8 Dec 2026)
 
+- Added `sim_threshold_mixed()` for interpretation thresholds of
+  continuous single-item measures using mixed-indicator CFA. The
+  function retains the focal measure as continuous, can estimate
+  multiple ordinal-anchor thresholds in one model, and supports
+  scalar-invariance and configural multigroup analyses. Use
+  `sim_threshold_mixed_details()` to access the full fitted results.
 - [`simdat()`](https://yhpua.github.io/MiCT/reference/simdat.md) names
   simulated item responses with `.t1` and `.t2` suffixes by default.
 - Added
