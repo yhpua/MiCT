@@ -246,6 +246,7 @@ lcfa_model <- function(
 #' @param x A fitted `lcfa_model` specification object.
 #' @param ... Unused.
 #' @return Invisibly returns `x`.
+#' @keywords internal
 #' @export
 print.lcfa_model <- function(x, ...) {
   # PURPOSE: Display the generated longitudinal lavaan model syntax.
