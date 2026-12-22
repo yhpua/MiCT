@@ -34,6 +34,11 @@ jobs:
           extra-packages: any::pkgdown, local::.
           needs: website
 
+      # Keep generated help topics in sync with the current Roxygen sources.
+      - name: Generate documentation from Roxygen sources
+        shell: Rscript {0}
+        run: roxygen2::roxygenise()
+
       # Preserve externally rendered Quarto HTML across pkgdown's site rebuild.
       - name: Save pre-rendered tutorials
         shell: bash
@@ -59,6 +64,6 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
         with:
-          clean: false
+          clean: true
           branch: gh-pages
           folder: docs
