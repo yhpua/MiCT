@@ -16,10 +16,14 @@
 <url><loc>https://yhpua.github.io/MiCT/reference/mim_dimen.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/mim_threshold.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/mim_threshold_details.html</loc></url>
-<url><loc>https://yhpua.github.io/MiCT/reference/print.mim_dimen.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/print.lcfa_model.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/print.mic_lcfa.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/print.sim_threshold_mixed.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/sim_mic_lcfa.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/sim_threshold.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/sim_threshold_details.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/sim_threshold_mixed.html</loc></url>
+<url><loc>https://yhpua.github.io/MiCT/reference/sim_threshold_mixed_details.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/simdat.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/tr_reliability.html</loc></url>
 <url><loc>https://yhpua.github.io/MiCT/reference/tr_reliability_model.html</loc></url>

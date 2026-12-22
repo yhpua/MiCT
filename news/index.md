@@ -2,10 +2,11 @@
 
 ## Changes in version 2.1.0 (22 Dec 2026)
 
-- Added `sim_threshold_mixed()` for interpretation thresholds of
-  continuous single-item measures using mixed-indicator CFA. The
-  function supports multigroup CFA analyses and estimates multiple
-  thresholds when an ordinal anchor is specified.
+- Added
+  [`sim_threshold_mixed()`](https://yhpua.github.io/MiCT/reference/sim_threshold_mixed.md)
+  for interpretation thresholds of continuous single-item measures using
+  mixed-indicator CFA. The function supports multigroup CFA analyses and
+  estimates multiple thresholds when an ordinal anchor is specified.
 - Added
   [`mim_dimen()`](https://yhpua.github.io/MiCT/reference/mim_dimen.md)
   for cross-sectional and separate T1/T2 one-factor CFA models, with
