@@ -1,11 +1,11 @@
 # Anchor-referenced interpretation threshold for a continuous single-item measure
 
 `sim_threshold_mixed()` estimates interpretation thresholds for a
-**continuous** single-item measure (SIM) at binary or ordinal
+*continuous* single-item measure (SIM) at binary or ordinal
 anchor-response transitions using a mixed-indicator confirmatory factor
 analysis (CFA) model. Unlike
 [`sim_threshold()`](https://yhpua.github.io/MiCT/reference/sim_threshold.md),
-the SIM is **not discretized** and the (ordinal) anchor is modeled using
+the SIM is *not discretized* and the (ordinal) anchor is modeled using
 all its observed category thresholds when `tr_cut = NULL`. When `tr_cut`
 is supplied, the anchor is dichotomized at that original response level.
 Additional indicators can be ordinal or continuous.
@@ -16,8 +16,10 @@ threshold and (2) a configural multigroup CFA for group-specific
 thresholds and their differences.
 
 In the scalar-invariance model, the CIs for the common threshold derive
-from stratified bootstrapping In the configural model, the CIs for the
-group thresholds and their differences are derived from the delta method
+from stratified bootstrapping.
+
+In the configural model, the CIs for the group thresholds and their
+differences are derived from the delta method.
 
 ## Usage
 
