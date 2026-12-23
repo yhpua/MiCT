@@ -1,27 +1,23 @@
 # Anchor-referenced interpretation threshold for a continuous single-item measure
 
-`sim_threshold_mixed()` estimates anchor-referenced interpretation
-thresholds for a **continuous** single-item measure (SIM), at binary or
-ordinal anchor-response transitions, using a one-factor mixed-indicator
-confirmatory factor analysis (CFA). Unlike
+`sim_threshold_mixed()` estimates interpretation thresholds for a
+**continuous** single-item measure (SIM) at binary or ordinal
+anchor-response transitions using a mixed-indicator confirmatory factor
+analysis (CFA) model. Unlike
 [`sim_threshold()`](https://yhpua.github.io/MiCT/reference/sim_threshold.md),
-the continuous SIM is **not discretized**. The binary or ordinal anchor
-is modeled as ordinal when `tr_cut = NULL`, using all its observed
-category thresholds. When `tr_cut` is supplied, the anchor is
-dichotomized at that original response level before CFA. Additional
-indicators can be ordinal or continuous. The function follows the
-anchor-location idea of
-[`MiCT::sim_threshold()`](https://yhpua.github.io/MiCT/reference/sim_threshold.md)
-but uses a continuous SIM measurement equation.
+the SIM is **not discretized** and the (ordinal) anchor is modeled using
+all its observed category thresholds when `tr_cut = NULL`. When `tr_cut`
+is supplied, the anchor is dichotomized at that original response level.
+Additional indicators can be ordinal or continuous.
 
 If `group` is provided, two multigroup CFA models are fitted: (1) a
 scalar/threshold-invariant multigroup CFA for a model-based common
 threshold and (2) a configural multigroup CFA for group-specific
 thresholds and their differences.
 
-For model 1, the CIs for the common threshold derive from stratified
-bootstrapping For model 2, the CIs for the group thresholds and their
-differences are delta-method CIs
+In the scalar-invariance model, the CIs for the common threshold derive
+from stratified bootstrapping In the configural model, the CIs for the
+group thresholds and their differences are derived from the delta method
 
 ## Usage
 
@@ -200,21 +196,15 @@ response `A*`, the measurement equations are
 `S = nu_sim + lambda_sim * eta + error_sim` and
 `A* = lambda_anchor * eta + error_anchor`.
 
-With the anchor's intercept fixed to zero for identification and its
-threshold for a selected cumulative response boundary denoted
+With the anchor's threshold for a selected response boundary denoted
 `tau_anchor`, the latent location at which the probability of
-endorsement at or above that boundary equals 0.5 is
-`theta_star = tau_anchor / lambda_anchor` (under the probit link). The
-anchor-referenced SIM interpretation threshold is
-`nu_sim + lambda_sim * theta_star`.
+endorsement at or above that boundary equals 0.50 is
+`theta_star = tau_anchor / lambda_anchor` The anchor-referenced SIM
+interpretation threshold is `nu_sim + lambda_sim * theta_star`.
 
-**Interpretation.** The threshold is the *expected value of the
+**Interpretation.** The threshold is the expected value of the
 continuous SIM at the latent location corresponding to the selected
-anchor-response transition*. The substantive meaning depends on the
-chosen anchor, its response categories, and its context. It is not
-necessarily a diagnostic cutoff, a classification-optimal cutoff, a
-minimum required SIM value, or a conditional probability of an anchor
-response given an observed SIM value.
+anchor-response transition.
 
 **Anchor coding.** With `tr_cut = NULL`, a binary or ordinal anchor is
 fitted as an ordered indicator with all observed categories. Each
@@ -252,8 +242,7 @@ mean relationship with the latent factor. The CFA assumes a one-factor
 measurement structure and local independence unless explicitly modified.
 Ordinal indicators are modeled with an underlying normal response and a
 probit link (WLSMV by default). The chosen anchor transition must be
-represented in every group. A weak anchor loading can produce unstable
-ratio-based thresholds.
+represented in every group.
 
 ## References
 
